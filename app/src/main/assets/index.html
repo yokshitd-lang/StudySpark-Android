@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="minimal-light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f6f3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="StudySpark">
+<meta name="application-name" content="StudySpark">
+<link id="appFavicon" rel="icon" type="image/png" sizes="192x192" href="assets/images/app-icon.png">
+<link rel="apple-touch-icon" sizes="192x192" href="assets/images/app-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>StudySpark — Offline Student Focus Timer</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="blueLightOverlay" class="bluelight-overlay" aria-hidden="true"></div>
+<canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<button id="zenExitBtn" class="btn btn-soft btn-sm zen-exit" type="button">
+  Exit Zen Mode
+</button>
+
+<div class="app-layout">
+  <!-- Laptop / Desktop Navigation Sidebar (auto-shown >= 1024px) -->
+  <aside class="desktop-sidebar" aria-label="Desktop Navigation">
+    <div>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="assets/images/app-icon.png" alt="StudySpark App Icon">
+        </div>
+        <div>
+          <div class="brand-title">StudySpark</div>
+          <div class="brand-sub"><span class="status-dot"></span><span>v3.4 • Offline</span></div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary">
+        <button class="nav-btn active" data-view="focus" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+          <span>Focus</span>
+        </button>
+        <button class="nav-btn" data-view="study" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 10h6"/><path d="M9 14h4"/></svg>
+          <span>Study</span>
+          <span class="nav-badge" data-study-badge style="display:none;">0</span>
+        </button>
+        <button class="nav-btn" data-view="music" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span>Music</span>
+        </button>
+        <button class="nav-btn" data-view="analytics" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Analytics</span>
+        </button>
+        <button class="nav-btn" data-view="sync" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div style="font-weight:700;color:var(--text);margin-bottom:4px;">Shortcuts</div>
+      <div><span class="sidebar-kbd">Space</span> Start / Pause</div>
+      <div><span class="sidebar-kbd">R</span> Reset &nbsp; <span class="sidebar-kbd">S</span> Skip</div>
+      <div><span class="sidebar-kbd">F</span> Zen &nbsp; <span class="sidebar-kbd">M</span> Music</div>
+      <div><span class="sidebar-kbd">N</span> Nitro &nbsp; <span class="sidebar-kbd">Esc</span> Close</div>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <img src="assets/images/app-icon.png" alt="StudySpark App Icon">
+      </div>
+      <div>
+        <div class="brand-title">StudySpark</div>
+        <div class="brand-sub">
+          <span id="netDot" class="status-dot"></span>
+          <span id="netStatusLabel">v3.4 • 100% Offline</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button id="streakPillBtn" class="pill-stat streak" type="button" title="View Streak & Badges">
+        <span>🔥</span><span id="headerStreakVal">0</span><span>d</span>
+      </button>
+      <button id="saveLeaveBtn" class="icon-btn" type="button" title="Save Today's Progress" aria-label="Save Today's Progress">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      </button>
+      <button id="nightModeBtn" class="icon-btn" type="button" title="Night Study Mode (Headlights On)" aria-label="Toggle Night Study Mode">
+        <svg id="nightModeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+      <button id="settingsBtn" class="icon-btn" type="button" title="Themes & Settings" aria-label="Open Settings">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button id="zenBtn" class="icon-btn" type="button" title="Zen Fullscreen Mode (F)" aria-label="Toggle Zen Mode">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: FOCUS TIMER -->
+  <main id="view-focus" class="view active">
+    <div class="grid-2">
+      <section class="card timer-card">
+        <div id="skyBackdrop" class="sky-backdrop"></div>
+        <canvas id="skySceneCanvas" class="sky-canvas" aria-hidden="true"></canvas>
+
+        <div class="mode-tabs" role="tablist" aria-label="Timer Mode">
+          <button class="mode-tab active" data-mode="pomodoro" type="button">Pomodoro</button>
+          <button class="mode-tab" data-mode="deep" type="button">Deep 50</button>
+          <button class="mode-tab" data-mode="sprint" type="button">Sprint 15</button>
+          <button class="mode-tab" data-mode="exam" type="button">Exam 120</button>
+          <button class="mode-tab" data-mode="flow" type="button">Flow</button>
+          <button class="mode-tab" data-mode="custom" type="button">Custom</button>
+        </div>
+
+        <div id="customTimeBar" class="custom-time-bar">
+          <span class="muted" style="font-weight:600;">Focus</span>
+          <button id="customMinusBtn" class="btn btn-soft btn-sm" type="button" style="padding:4px 8px;font-size:0.74rem;">-5</button>
+          <input id="customFocusInput" class="custom-num" type="number" min="1" max="240" value="40" aria-label="Custom focus minutes">
+          <button id="customPlusBtn" class="btn btn-soft btn-sm" type="button" style="padding:4px 8px;font-size:0.74rem;">+5</button>
+          <span class="muted" style="font-weight:600;margin-left:4px;">Break</span>
+          <input id="customBreakInput" class="custom-num" type="number" min="1" max="60" value="8" aria-label="Custom break minutes">
+          <div class="row-gap" style="gap:4px;margin-left:4px;">
+            <button class="btn btn-soft btn-sm custom-preset" data-mins="30" type="button" style="padding:4px 7px;font-size:0.72rem;">30m</button>
+            <button class="btn btn-soft btn-sm custom-preset" data-mins="45" type="button" style="padding:4px 7px;font-size:0.72rem;">45m</button>
+            <button class="btn btn-soft btn-sm custom-preset" data-mins="60" type="button" style="padding:4px 7px;font-size:0.72rem;">60m</button>
+            <button class="btn btn-soft btn-sm custom-preset" data-mins="180" type="button" style="padding:4px 7px;font-size:0.72rem;">180m</button>
+          </div>
+        </div>
+
+        <div id="subjectRow" class="subject-row"></div>
+
+        <!-- Pinned Active Task Banner -->
+        <div id="activeTaskBanner" class="active-task-banner" style="display:none;">
+          <button id="completeActiveTaskBtn" class="check-circle" type="button" aria-label="Mark pinned task complete" style="width:20px;height:20px;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <div class="active-task-banner-text">
+            <div id="activeTaskBannerTitle" class="active-task-banner-title"></div>
+            <div id="activeTaskBannerMeta" class="muted" style="font-size:0.7rem;"></div>
+          </div>
+          <button id="clearActiveTaskBtn" class="icon-btn" type="button" title="Unpin task" aria-label="Unpin task" style="width:26px;height:26px;border-radius:8px;font-size:0.9rem;">×</button>
+        </div>
+
+        <div class="dial-wrap">
+          <svg class="dial-svg" viewBox="0 0 260 260">
+            <defs>
+              <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop id="beamStop0" offset="0%" stop-color="#fffce0" stop-opacity="0.88"></stop>
+                <stop id="beamStop1" offset="55%" stop-color="#fff6b8" stop-opacity="0.30"></stop>
+                <stop id="beamStop2" offset="100%" stop-color="#fff6b8" stop-opacity="0"></stop>
+              </linearGradient>
+              <linearGradient id="p911CarbonGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2e3138"></stop>
+                <stop offset="50%" stop-color="#16181d"></stop>
+                <stop offset="100%" stop-color="#343840"></stop>
+              </linearGradient>
+              <radialGradient id="p911ShadowGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#000000" stop-opacity="0.48"></stop>
+                <stop offset="68%" stop-color="#000000" stop-opacity="0.22"></stop>
+                <stop offset="100%" stop-color="#000000" stop-opacity="0"></stop>
+              </radialGradient>
+              <radialGradient id="p911TailGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ff2e1f" stop-opacity="0.85"></stop>
+                <stop offset="100%" stop-color="#ff2e1f" stop-opacity="0"></stop>
+              </radialGradient>
+              <filter id="p911Glow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="1.4" result="b"></feGaussianBlur>
+                <feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+              </filter>
+            </defs>
+            <g id="dialTicks"></g>
+            <circle class="dial-track" cx="130" cy="130" r="106"></circle>
+            <g opacity="0.55" aria-hidden="true">
+              <rect x="232" y="128" width="2.5" height="2.2" fill="var(--text)"></rect>
+              <rect x="234.5" y="130.2" width="2.5" height="2.2" fill="var(--text)"></rect>
+              <rect x="237" y="128" width="2.5" height="2.2" fill="var(--text)"></rect>
+              <rect x="234.5" y="128" width="2.5" height="2.2" fill="var(--bg-card)"></rect>
+              <rect x="232" y="130.2" width="2.5" height="2.2" fill="var(--bg-card)"></rect>
+              <rect x="237" y="130.2" width="2.5" height="2.2" fill="var(--bg-card)"></rect>
+            </g>
+            <circle id="dialProgress" class="dial-progress" cx="130" cy="130" r="106" stroke-dasharray="666.02" stroke-dashoffset="666.02"></circle>
+            <g id="dialPointer" transform="rotate(0 130 130)" role="button" aria-label="Rev supercar">
+              <g id="dialNeedle" aria-hidden="true">
+                <line x1="212" y1="130" x2="225" y2="130" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"></line>
+                <polygon points="210,130 216,127.4 216,132.6" fill="var(--accent)"></polygon>
+                <polygon points="254,130 247.5,127.2 247.5,132.8" fill="var(--accent)"></polygon>
+              </g>
+              <g id="p911Chassis" transform="translate(236, 130)">
+                <g id="p911HeadlightBeams" opacity="0" style="transition:opacity 0.35s ease;">
+                  <polygon points="-6.2,17.5 -17.5,58 -0.5,58 -2.8,17.5" fill="url(#beamGrad)"></polygon>
+                  <polygon points="6.2,17.5 17.5,58 0.5,58 2.8,17.5" fill="url(#beamGrad)"></polygon>
+                  <circle id="beamDotL" cx="-4.8" cy="17.8" r="2.3" fill="#fffde7" opacity="0.92" filter="url(#p911Glow)"></circle>
+                  <circle id="beamDotR" cx="4.8" cy="17.8" r="2.3" fill="#fffde7" opacity="0.92" filter="url(#p911Glow)"></circle>
+                </g>
+                <ellipse id="p911TailHalo" cx="0" cy="-25.5" rx="10.5" ry="4.5" fill="url(#p911TailGlow)" opacity="0.65"></ellipse>
+                <g id="p911ExhaustFlame" opacity="0" style="transition:opacity 0.1s ease;" filter="url(#p911Glow)">
+                  <ellipse cx="-2.6" cy="-26.5" rx="1.8" ry="4.8" fill="#f97316"></ellipse>
+                  <ellipse cx="2.6" cy="-26.5" rx="1.8" ry="4.8" fill="#f97316"></ellipse>
+                  <ellipse cx="-2.6" cy="-24.8" rx="1.0" ry="2.6" fill="#fef08a"></ellipse>
+                  <ellipse cx="2.6" cy="-24.8" rx="1.0" ry="2.6" fill="#fef08a"></ellipse>
+                  <ellipse cx="-2.6" cy="-23.4" rx="0.6" ry="1.2" fill="#93c5fd"></ellipse>
+                  <ellipse cx="2.6" cy="-23.4" rx="0.6" ry="1.2" fill="#93c5fd"></ellipse>
+                </g>
+                <!-- Cyan Nitro Boost Twin Flames -->
+                <g id="p911NitroFlame" opacity="0" style="transition:opacity 0.12s ease;" filter="url(#p911Glow)">
+                  <ellipse cx="-2.8" cy="-29.5" rx="2.2" ry="8.2" fill="#06b6d4"></ellipse>
+                  <ellipse cx="2.8" cy="-29.5" rx="2.2" ry="8.2" fill="#06b6d4"></ellipse>
+                  <ellipse cx="-2.8" cy="-26.5" rx="1.1" ry="4.6" fill="#e0f2fe"></ellipse>
+                  <ellipse cx="2.8" cy="-26.5" rx="1.1" ry="4.6" fill="#e0f2fe"></ellipse>
+                </g>
+                <ellipse cx="1.8" cy="1.6" rx="13.5" ry="26.5" fill="url(#p911ShadowGrad)"></ellipse>
+                <image id="p911Photo" href="assets/images/cars/porsche-911-red.png" x="-29.0" y="-29.0" width="58.0" height="58.0"></image>
+                <g id="carNoseLogo" transform="translate(0, 21.5)"></g>
+                <g id="p911Wing">
+                  <rect x="-11.4" y="-26.2" width="22.8" height="2.6" rx="0.9" fill="url(#p911CarbonGrad)" stroke="#52525b" stroke-width="0.45"></rect>
+                  <rect x="-12.0" y="-27.2" width="1.1" height="4.4" rx="0.4" fill="#0f1014"></rect>
+                  <rect x="10.9" y="-27.2" width="1.1" height="4.4" rx="0.4" fill="#0f1014"></rect>
+                </g>
+                <g id="p911Turbo" style="display:none;">
+                  <circle cx="-4.2" cy="-22.8" r="1.0" fill="#e4e4e7" stroke="#27272a" stroke-width="0.35"></circle>
+                  <circle cx="-2.1" cy="-23.1" r="1.0" fill="#e4e4e7" stroke="#27272a" stroke-width="0.35"></circle>
+                  <circle cx="2.1" cy="-23.1" r="1.0" fill="#e4e4e7" stroke="#27272a" stroke-width="0.35"></circle>
+                  <circle cx="4.2" cy="-22.8" r="1.0" fill="#e4e4e7" stroke="#27272a" stroke-width="0.35"></circle>
+                </g>
+                <!-- Track Spec Front Splitter & Roof Scoop Overlay -->
+                <g id="p911TrackKit" style="display:none;">
+                  <rect x="-12.2" y="23.2" width="24.4" height="2.2" rx="0.8" fill="url(#p911CarbonGrad)" stroke="#38bdf8" stroke-width="0.4"></rect>
+                  <rect x="-2.6" y="-4.5" width="5.2" height="9.0" rx="1.4" fill="#18181b" stroke="#52525b" stroke-width="0.45"></rect>
+                  <rect x="-12.8" y="-27.6" width="25.6" height="3.2" rx="1.0" fill="url(#p911CarbonGrad)" stroke="#38bdf8" stroke-width="0.45"></rect>
+                </g>
+              </g>
+            </g>
+          </svg>
+          <div class="dial-center">
+            <span id="phaseBadge" class="phase-badge">Focus Session</span>
+            <div id="timeReadout" class="time-readout">25:00</div>
+            <div id="activeTaskLabel" class="active-task-label">Maths</div>
+            <div id="cycleDots" class="cycle-dots"></div>
+          </div>
+        </div>
+
+        <div class="timer-controls">
+          <button id="resetBtn" class="icon-btn" type="button" title="Reset (R)" aria-label="Reset timer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button id="startPauseBtn" class="btn btn-primary" type="button">
+            <svg id="playIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span id="startPauseLabel">Start Focus</span>
+          </button>
+          <button id="skipBtn" class="icon-btn" type="button" title="Finish / Next Phase (S)" aria-label="Skip or finish session">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+          </button>
+        </div>
+
+        <!-- Quick Live Adjust + 5-Min Starter -->
+        <div class="quick-adjust-row">
+          <button id="timerMinus5Btn" class="btn btn-soft btn-xs" type="button">-5m</button>
+          <button id="quick5StartBtn" class="btn btn-soft btn-xs" type="button" title="Anti-procrastination 5-min sprint">⚡ 5m Start</button>
+          <button id="timerPlus5Btn" class="btn btn-soft btn-xs" type="button">+5m</button>
+        </div>
+
+        <!-- Mood Pre-Check & Strict Distraction Shield Strip -->
+        <div class="focus-meta-strip">
+          <div class="mood-row" aria-label="Pre-session mood">
+            <button class="mood-chip active" data-mood="energized" type="button" title="Energized">⚡</button>
+            <button class="mood-chip" data-mood="calm" type="button" title="Calm">😌</button>
+            <button class="mood-chip" data-mood="tired" type="button" title="Tired">😴</button>
+            <button class="mood-chip" data-mood="stressed" type="button" title="Stressed">😤</button>
+          </div>
+          <button id="strictModeBtn" class="shield-pill" type="button" title="Strict Focus Shield tracks app switches during a session">
+            <span>🛡️</span><span id="strictModeLabel">Shield: Off</span>
+          </button>
+        </div>
+
+        <!-- Guided Box Breathing Break Assistant -->
+        <div id="breathingCard" class="breathing-card" style="display:none;">
+          <div class="breath-orb-wrap">
+            <div id="breathOrb" class="breath-orb"></div>
+            <div class="breath-label">
+              <div id="breathPhase" style="font-weight:700;font-size:0.84rem;color:var(--green);">Box Breathing</div>
+              <div id="breathSec" class="muted" style="font-size:0.74rem;">4-4-4-4 calm reset</div>
+            </div>
+          </div>
+          <div class="breath-meta">
+            <div id="breakTipText" class="muted" style="font-size:0.76rem;text-align:left;line-height:1.4;">Look 20 feet away for 20 seconds to relax your eyes.</div>
+            <button id="breathToggleBtn" class="btn btn-soft btn-sm" type="button">Start</button>
+          </div>
+        </div>
+
+        <!-- Supercar Telemetry & Controls Strip -->
+        <div class="p911-bar">
+          <div class="p911-badge">
+            <span>🏁</span>
+            <span id="p911TrimLabel">Porsche 911</span>
+            <span class="muted" id="p911LapLabel">• 0 Laps</span>
+            <span id="p911RpmLabel" style="font-family:var(--font-mono);font-size:0.71rem;color:var(--accent);font-weight:700;">850 RPM</span>
+            <span id="p911SpeedLabel" class="speed-chip">0 km/h</span>
+          </div>
+          <div class="row-gap" style="gap:5px;">
+            <button id="carSwitchBtn" class="btn btn-soft btn-xs" type="button">Car</button>
+            <button id="p911RevBtn" class="btn btn-soft btn-xs" type="button">Rev</button>
+            <button id="p911NitroBtn" class="btn btn-nitro btn-xs" type="button">Nitro</button>
+            <button id="p911TrimBtn" class="btn btn-soft btn-xs" type="button">Aero</button>
+          </div>
+        </div>
+
+        <!-- Mini Offline Music Bar -->
+        <div class="mini-player-bar">
+          <div class="mini-player-info">
+            <div id="miniEq" class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <div style="min-width:0">
+              <div id="miniTrackName" style="font-size:0.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">40Hz Gamma Beats</div>
+              <div id="miniTrackSub" style="font-size:0.72rem;color:var(--text-muted);">Offline Synth • Tap play</div>
+            </div>
+          </div>
+          <div class="row-gap">
+            <button id="miniPrevBtn" class="icon-btn" type="button" aria-label="Previous playlist">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+            </button>
+            <button id="miniPlayBtn" class="icon-btn" type="button" aria-label="Play or pause focus music">
+              <svg id="miniPlaySvg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </button>
+            <button id="miniNextBtn" class="icon-btn" type="button" aria-label="Next playlist">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Daily Goal + Supercar Garage + Quote -->
+      <div class="zen-hide" style="display:flex;flex-direction:column;gap:16px;">
+        <section class="card">
+          <div class="card-header" style="margin-bottom:6px;">
+            <div class="card-title" id="homeGreetingTitle">Today's Study Goal</div>
+            <span id="goalFraction" style="font-family:var(--font-mono);font-size:0.82rem;font-weight:700;color:var(--accent);">0 / 120m</span>
+          </div>
+          <div class="goal-bar-bg"><div id="goalBarFill" class="goal-bar-fill" style="width:0%"></div></div>
+          <div class="row-between muted">
+            <span id="todaySessionsCount">0 sessions today</span>
+            <span id="goalPercentText">0% complete</span>
+          </div>
+          <div id="homeQuickGlance" class="quick-glance-row"></div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span id="homeSavedStatus" class="muted" style="font-size:0.75rem;">Not stored yet today</span>
+            <button id="homeStoreProgressBtn" class="btn btn-primary btn-sm" type="button" style="min-width:auto;padding:8px 14px;font-size:0.78rem;">Store Progress</button>
+          </div>
+        </section>
+
+        <section class="card" style="padding:16px;">
+          <!-- Driver XP & Rank Header -->
+          <div class="xp-header">
+            <div>
+              <div id="driverRankLabel" style="font-size:0.84rem;font-weight:800;">🏁 Lv.1 Rookie</div>
+              <div id="driverXpLabel" class="muted" style="font-size:0.7rem;">0 / 300 XP to next rank</div>
+            </div>
+            <button id="driverLicenseBtn" class="btn btn-soft btn-xs" type="button">🪪 License</button>
+          </div>
+          <div class="goal-bar-bg" style="height:6px;margin:6px 0 12px;"><div id="driverXpBar" class="goal-bar-fill" style="width:0%"></div></div>
+
+          <div class="card-header" style="margin-bottom:8px;">
+            <div class="card-title" id="showroomTitle">Porsche 911</div>
+            <span id="showroomEngine" class="phase-badge" style="font-size:0.66rem;">Flat-6 • 9,000 RPM</span>
+          </div>
+          <div style="position:relative;height:136px;border-radius:16px;background:radial-gradient(circle at 50% 50%, var(--accent-soft), var(--bg-elevated) 72%);border:1px solid var(--border);display:grid;place-items:center;overflow:hidden;margin-bottom:10px;">
+            <span id="trackCircuitTag" class="circuit-tag">MONZA</span>
+            <img id="showroomImg" alt="Selected supercar top-down studio preview" style="height:120px;width:auto;transform:rotate(-90deg);filter:drop-shadow(0 8px 14px rgba(0,0,0,0.34));transition:filter 0.35s ease, transform 0.25s ease;cursor:pointer;">
+            <svg id="showroomNoseLogo" viewBox="-8 -8 16 16" style="position:absolute;top:50%;left:calc(50% + 42px);width:15px;height:15px;transform:translate(-50%,-50%) rotate(-90deg);pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.45));"></svg>
+          </div>
+          <div id="garageTelemetry" class="telemetry-strip"></div>
+          <div id="showroomPills" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;"></div>
+
+          <div class="tuning-grid">
+            <select id="driveModeSelect" class="select tuning-select" aria-label="Engine Drive Mode">
+              <option value="eco">Eco Mode</option>
+              <option value="sport" selected>Sport Mode</option>
+              <option value="track">Track Mode</option>
+            </select>
+            <select id="circuitSelect" class="select tuning-select" aria-label="Circuit Track">
+              <option value="MONZA">Monza</option>
+              <option value="NÜRBURGRING">Nürburgring</option>
+              <option value="SPA">Spa-Francorchamps</option>
+              <option value="SUZUKA">Suzuka</option>
+            </select>
+            <select id="headlightTintSelect" class="select tuning-select" aria-label="Headlight Tint">
+              <option value="white">Warm White Beam</option>
+              <option value="blue">Laser Blue Beam</option>
+              <option value="yellow">GT Yellow Beam</option>
+            </select>
+          </div>
+
+          <div class="paint-row">
+            <span class="muted" style="font-size:0.72rem;font-weight:600;">Paint:</span>
+            <div id="paintPills" class="paint-pills"></div>
+          </div>
+        </section>
+
+        <section class="quote-strip" style="margin-top:0;">
+          <span id="quoteText">"Discipline is choosing between what you want now and what you want most."</span>
+          <button id="nextQuoteBtn" class="icon-btn" type="button" title="Next quote" aria-label="Next quote" style="width:32px;height:32px;flex-shrink:0;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: STUDY HUB (6 Tools: Tasks, Cards+Quiz, Exams+Milestones, Plan, Formulas, Notes) -->
+  <section id="view-study" class="view">
+    <div class="row-between" style="margin-bottom:10px;">
+      <div>
+        <div style="font-size:1.05rem;font-weight:700;">Study Hub</div>
+        <div class="muted">Tasks, flashcards, quiz, exams, timetable, formulas & notes</div>
+      </div>
+    </div>
+
+    <div class="study-subtabs study-subtabs-6" role="tablist" aria-label="Study Tools">
+      <button class="study-subtab active" data-study-tab="tasks" type="button">
+        <span>Tasks</span><span id="tasksCountBadge" class="subtab-count">0</span>
+      </button>
+      <button class="study-subtab" data-study-tab="cards" type="button">
+        <span>Cards</span><span id="cardsDueBadge" class="subtab-count">0</span>
+      </button>
+      <button class="study-subtab" data-study-tab="exams" type="button">
+        <span>Exams</span><span id="examsCountBadge" class="subtab-count">0</span>
+      </button>
+      <button class="study-subtab" data-study-tab="plan" type="button">
+        <span>Plan</span>
+      </button>
+      <button class="study-subtab" data-study-tab="formulas" type="button">
+        <span>Formulas</span>
+      </button>
+      <button class="study-subtab" data-study-tab="notes" type="button">
+        <span>Notes</span>
+      </button>
+    </div>
+
+    <!-- Panel 1: Tasks -->
+    <div id="study-panel-tasks" class="study-panel active">
+      <div class="card">
+        <div class="card-header" style="margin-bottom:10px;">
+          <div class="card-title">Study Task List</div>
+          <span id="taskProgressText" class="muted" style="font-weight:600;">0 / 0 done</span>
+        </div>
+        <div class="goal-bar-bg" style="height:7px;margin:0 0 14px;"><div id="taskProgressBar" class="goal-bar-fill" style="width:0%"></div></div>
+
+        <form id="taskForm" class="study-form">
+          <input id="taskTitleInput" class="input input-grow" type="text" placeholder="Add a study task (e.g., Chapter 4 problems)" required>
+          <div class="input-row" style="margin-bottom:0;">
+            <select id="taskSubjectSelect" class="select" style="flex:1;min-width:105px;"></select>
+            <select id="taskPrioritySelect" class="select" style="width:86px;">
+              <option value="med">Med</option>
+              <option value="high">High</option>
+              <option value="low">Low</option>
+            </select>
+            <input id="taskEstInput" class="input" type="number" min="1" max="12" value="2" style="width:62px;" title="Estimated Pomodoros" aria-label="Estimated Pomodoros">
+            <label class="recurring-check" title="Resets every day automatically">
+              <input id="taskRecurringInput" type="checkbox"> <span>Daily</span>
+            </label>
+            <button class="btn btn-primary btn-sm" type="submit" style="min-width:auto;padding:10px 16px;">Add</button>
+          </div>
+        </form>
+
+        <div class="row-between mt-12">
+          <div id="taskFilterRow" class="filter-pills">
+            <button class="filter-pill active" data-task-filter="all" type="button">All</button>
+            <button class="filter-pill" data-task-filter="active" type="button">Active</button>
+            <button class="filter-pill" data-task-filter="done" type="button">Done</button>
+          </div>
+          <select id="taskSortSelect" class="select" style="padding:4px 8px;font-size:0.74rem;">
+            <option value="priority">Sort: Priority</option>
+            <option value="subject">Sort: Subject</option>
+            <option value="shortest">Sort: Shortest</option>
+          </select>
+        </div>
+
+        <div id="taskList" class="task-list mt-12"></div>
+      </div>
+    </div>
+
+    <!-- Panel 2: Flashcards + Quiz Mode -->
+    <div id="study-panel-cards" class="study-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div class="card-title">Active Recall</div>
+            <div class="row-gap" style="gap:5px;">
+              <button id="cardModeStudyBtn" class="btn btn-primary btn-xs" type="button" style="min-width:auto;padding:5px 10px;">Study</button>
+              <button id="cardModeQuizBtn" class="btn btn-soft btn-xs" type="button">Quiz</button>
+              <select id="cardDeckFilter" class="select" style="padding:4px 8px;font-size:0.74rem;"></select>
+            </div>
+          </div>
+
+          <div class="row-between muted" style="font-size:0.74rem;">
+            <span id="cardMasteryText">0 / 0 mastered</span>
+            <div class="row-gap" style="gap:5px;">
+              <button id="cardSpeakBtn" class="btn btn-soft btn-xs" type="button" title="Read card aloud offline">🔊 Read</button>
+              <button id="voiceReviewBtn" class="btn btn-soft btn-xs" type="button" title="Hands-free auto-play voice review">🎙️ Auto</button>
+              <button id="cardShuffleBtn" class="btn btn-soft btn-xs" type="button" title="Shuffle deck">🔀</button>
+              <button id="cardDueOnlyBtn" class="btn btn-soft btn-xs" type="button">Due: Off</button>
+            </div>
+          </div>
+          <div class="goal-bar-bg" style="height:6px;margin:6px 0 14px;"><div id="cardMasteryBar" class="goal-bar-fill" style="width:0%"></div></div>
+
+          <!-- 3D Study Stage -->
+          <div id="cardStudyPanel">
+            <div id="flashcardStage" class="flashcard-stage" role="button" tabindex="0" aria-label="Flip flashcard">
+              <div id="flashcardInner" class="flashcard-inner">
+                <div class="flashcard-face flashcard-front">
+                  <div class="flashcard-tag-row">
+                    <span id="cardFrontSubject" class="flashcard-tag">Question</span>
+                    <span id="cardFrontStatus" class="status-chip">Due</span>
+                  </div>
+                  <div id="cardQuestionText" class="flashcard-text">No cards in this deck yet.</div>
+                  <div class="muted" style="font-size:0.72rem;margin-top:12px;">Tap card to reveal answer</div>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                  <div class="flashcard-tag-row">
+                    <span id="cardBackSubject" class="flashcard-tag">Answer</span>
+                  </div>
+                  <div id="cardAnswerText" class="flashcard-text"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row-between mt-12">
+              <button id="cardPrevBtn" class="btn btn-soft btn-sm" type="button">Prev</button>
+              <span id="cardCounterText" class="muted" style="font-family:var(--font-mono);">0 / 0</span>
+              <button id="cardFlipBtn" class="btn btn-soft btn-sm" type="button">Flip</button>
+              <button id="cardNextBtn" class="btn btn-soft btn-sm" type="button">Next</button>
+            </div>
+
+            <div id="cardRateRow" class="sm2-rate-row" style="display:none;">
+              <button class="sm2-btn again" data-quality="1" type="button"><strong>Again</strong><span>Now</span></button>
+              <button class="sm2-btn hard" data-quality="3" type="button"><strong>Hard</strong><span>1d</span></button>
+              <button class="sm2-btn good" data-quality="4" type="button"><strong>Good</strong><span>3d+</span></button>
+              <button class="sm2-btn easy" data-quality="5" type="button"><strong>Easy</strong><span>7d+</span></button>
+            </div>
+          </div>
+
+          <!-- Multiple-Choice Quiz Stage -->
+          <div id="cardQuizPanel" style="display:none;">
+            <div class="row-between" style="margin-bottom:10px;">
+              <span id="quizScoreBadge" class="phase-badge">Score: 0/0</span>
+              <span id="quizStreakBadge" class="muted" style="font-weight:700;">Streak: 0 🔥</span>
+            </div>
+            <div id="quizQuestionBox" class="quiz-q-box">Need at least 2 flashcards to start Quiz Mode.</div>
+            <div id="quizOptionsWrap" class="quiz-options"></div>
+            <div class="row-between mt-12">
+              <span id="quizFeedbackText" class="muted" style="font-size:0.78rem;font-weight:600;"></span>
+              <button id="quizNextBtn" class="btn btn-primary btn-sm" type="button" style="min-width:auto;padding:8px 16px;">Next Question</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="card-header" style="margin-bottom:10px;">
+              <div class="card-title">Add Flashcard</div>
+              <button id="cardBulkToggleBtn" class="btn btn-soft btn-xs" type="button">Bulk Import</button>
+            </div>
+            <form id="flashcardForm" class="study-form">
+              <select id="cardSubjectInput" class="select" style="width:100%;"></select>
+              <input id="cardQInput" class="input" type="text" placeholder="Question / Term" required>
+              <textarea id="cardAInput" class="input" rows="2" placeholder="Answer / Formula / Key takeaway" style="resize:vertical;" required></textarea>
+              <button class="btn btn-primary btn-sm" type="submit" style="width:100%;">Save Flashcard</button>
+            </form>
+            <div id="cardBulkWrap" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+              <div class="muted" style="font-size:0.72rem;margin-bottom:6px;">One per line as <code>Question | Answer</code></div>
+              <textarea id="cardBulkInput" class="input" rows="3" placeholder="Newton's 2nd Law | F = m × a&#10;pH of pure water | 7 at 25°C" style="width:100%;resize:vertical;"></textarea>
+              <button id="cardBulkImportBtn" class="btn btn-soft btn-sm mt-12" type="button" style="width:100%;">Import Lines</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header" style="margin-bottom:8px;">
+              <div class="card-title">Deck Cards</div>
+              <button id="cardResetProgressBtn" class="btn btn-soft btn-xs" type="button">Reset Reviews</button>
+            </div>
+            <input id="cardSearchInput" class="input" type="search" placeholder="Search cards..." style="width:100%;padding:7px 10px;font-size:0.8rem;margin-bottom:8px;">
+            <div id="cardManageList" class="task-list" style="max-height:220px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 3: Exams + Readiness + Milestones -->
+    <div id="study-panel-exams" class="study-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div class="card-title">Exam Countdowns & Readiness</div>
+          </div>
+          <div id="examHeroBanner" class="exam-hero-banner" style="display:none;"></div>
+          <div id="examList" class="task-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div class="card-title">Add Upcoming Exam</div>
+          </div>
+          <form id="examForm" class="study-form">
+            <input id="examNameInput" class="input" type="text" placeholder="Exam name (e.g., Physics Midterm)" required>
+            <select id="examSubjectSelect" class="select" style="width:100%;"></select>
+            <input id="examDateInput" class="input" type="date" required>
+            <div class="slider-row" style="padding:4px 0;">
+              <label for="examSyllabusInput" style="min-width:96px;">Syllabus done</label>
+              <input id="examSyllabusInput" type="range" min="0" max="100" step="5" value="20">
+              <span id="examSyllabusVal" class="slider-val">20%</span>
+            </div>
+            <button class="btn btn-primary btn-sm" type="submit" style="width:100%;">Add Exam</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 4: Daily Study Timetable / Time-Block Planner -->
+    <div id="study-panel-plan" class="study-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div class="card-title">Today's Study Timetable</div>
+            <span id="planSummaryLabel" class="muted" style="font-weight:600;">0 blocks</span>
+          </div>
+          <div id="planList" class="task-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div class="card-title">Add Time Block</div>
+          </div>
+          <form id="planForm" class="study-form">
+            <div class="input-row" style="margin-bottom:0;">
+              <input id="planStartInput" class="input" type="time" value="16:00" style="flex:1;" required>
+              <input id="planEndInput" class="input" type="time" value="17:00" style="flex:1;" required>
+            </div>
+            <select id="planSubjectSelect" class="select" style="width:100%;"></select>
+            <input id="planTitleInput" class="input" type="text" placeholder="Topic (e.g., Electrostatics numericals)" required>
+            <button class="btn btn-primary btn-sm" type="submit" style="width:100%;">Add to Schedule</button>
+          </form>
+
+          <div class="studio-divider" style="margin:14px 0 10px;"></div>
+          <div class="card-header" style="margin-bottom:8px;">
+            <div class="card-title" style="font-size:0.88rem;">⚡ Smart Exam Plan Generator</div>
+            <span class="muted" style="font-size:0.7rem;">Auto-fill blocks</span>
+          </div>
+          <form id="smartPlanForm" class="study-form">
+            <input id="smartPlanTopics" class="input" type="text" placeholder="Topics (comma-separated, e.g., Optics, Waves, Thermodynamics)" required>
+            <div class="input-row" style="margin-bottom:0;">
+              <input id="smartPlanStart" class="input" type="time" value="09:00" style="flex:1;" title="Start time">
+              <select id="smartPlanBlockMins" class="select" style="flex:1;" title="Block duration">
+                <option value="45">45 min / topic</option>
+                <option value="60" selected>60 min / topic</option>
+                <option value="90">90 min / topic</option>
+              </select>
+            </div>
+            <button id="smartPlanBtn" class="btn btn-soft btn-sm" type="submit" style="width:100%;">Generate Study Plan</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 5: Offline Formula Vault -->
+    <div id="study-panel-formulas" class="study-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div class="card-title">Offline Formula Vault</div>
+            <span id="formulaCountLabel" class="muted">0 formulas</span>
+          </div>
+          <input id="formulaSearchInput" class="input" type="search" placeholder="Search formulas (e.g., Ohm, kinetic, quadratic)..." style="width:100%;margin-bottom:10px;">
+          <div id="formulaCategoryRow" class="filter-pills" style="margin-bottom:12px;"></div>
+          <div id="formulaList" class="formula-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div class="card-title">Save Custom Formula</div>
+          </div>
+          <form id="formulaForm" class="study-form">
+            <input id="formulaTitleInput" class="input" type="text" placeholder="Name (e.g., Ideal Gas Law)" required>
+            <input id="formulaExprInput" class="input" type="text" placeholder="Formula (e.g., PV = nRT)" style="font-family:var(--font-mono);" required>
+            <select id="formulaCatSelect" class="select" style="width:100%;">
+              <option value="Maths">Maths</option>
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="Biology">Biology</option>
+              <option value="CS">CS / Logic</option>
+            </select>
+            <input id="formulaNoteInput" class="input" type="text" placeholder="Short unit / meaning note (optional)">
+            <button class="btn btn-primary btn-sm" type="submit" style="width:100%;">Add to Vault</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 6: Notes + Templates -->
+    <div id="study-panel-notes" class="study-panel">
+      <div class="card">
+        <div class="card-header" style="margin-bottom:10px;">
+          <div class="card-title">Subject Scratchpad & Templates</div>
+          <div class="row-gap" style="gap:5px;">
+            <button class="btn btn-soft btn-xs note-tpl-btn" data-tpl="cornell" type="button">Cornell</button>
+            <button class="btn btn-soft btn-xs note-tpl-btn" data-tpl="revision" type="button">Revision</button>
+            <button class="btn btn-soft btn-xs note-tpl-btn" data-tpl="mistake" type="button">Mistakes</button>
+          </div>
+        </div>
+        <div id="notesSubjectRow" class="subject-row" style="justify-content:flex-start;margin-bottom:10px;"></div>
+        <div class="snippet-row">
+          <button class="btn btn-soft btn-xs note-snippet-btn" data-snippet="• " type="button">• Bullet</button>
+          <button class="btn btn-soft btn-xs note-snippet-btn" data-snippet="☐ " type="button">☐ Todo</button>
+          <button class="btn btn-soft btn-xs note-snippet-btn" data-snippet=" → " type="button">→</button>
+          <button class="btn btn-soft btn-xs note-snippet-btn" data-snippet="Δ" type="button">Δ</button>
+          <button class="btn btn-soft btn-xs note-snippet-btn" data-snippet="π" type="button">π</button>
+          <button class="btn btn-soft btn-xs note-snippet-btn" data-snippet="√()" type="button">√</button>
+          <button class="btn btn-soft btn-xs note-snippet-btn" data-snippet="²" type="button">x²</button>
+          <button class="btn btn-soft btn-xs note-snippet-btn" data-snippet="≈" type="button">≈</button>
+        </div>
+        <textarea id="subjectNoteArea" class="input notes-area" placeholder="Jot down formulas, doubts to ask tomorrow, or chapter summaries for this subject..."></textarea>
+        <div class="row-between mt-12">
+          <span id="notesMetaText" class="muted">0 words • 0 chars</span>
+          <div class="row-gap" style="gap:6px;">
+            <button id="exportNoteBtn" class="btn btn-soft btn-sm" type="button">Export .txt</button>
+            <button id="copyNoteBtn" class="btn btn-soft btn-sm" type="button">Copy</button>
+            <button id="clearNoteBtn" class="btn btn-danger btn-sm" type="button">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: FOCUS MUSIC & SOUNDSCAPE STUDIO -->
+  <section id="view-music" class="view">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header" style="margin-bottom:8px;">
+        <div class="card-title">Soundscape Presets &amp; Saved Mixes</div>
+        <span class="muted">1-tap offline mixes</span>
+      </div>
+      <div id="soundPresetRow" class="preset-chips"></div>
+      <div id="customMixRow" class="preset-chips" style="margin-top:8px;"></div>
+      <div class="save-mix-bar">
+        <input id="customMixNameInput" class="input" type="text" maxlength="24" placeholder="Save current mix as..." style="flex:1;padding:7px 10px;font-size:0.78rem;">
+        <button id="saveMixBtn" class="btn btn-soft btn-xs" type="button">+ Save Mix</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Left Column: Now Playing + Visualizer + Tracks -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card now-playing-card">
+          <div class="np-header">
+            <div class="np-art" id="npIcon" aria-hidden="true">⚡</div>
+            <div class="np-info">
+              <div id="npTitle" class="np-title">40Hz Gamma Beats</div>
+              <div id="npDesc" class="muted" style="font-size:0.75rem;">40Hz gamma waves + chill study beat</div>
+              <div id="npMeta" class="np-meta-pills"></div>
+            </div>
+            <div class="viz-mode-pills" role="group" aria-label="Visualizer style">
+              <button class="viz-pill active" data-viz="bars" type="button">Bars</button>
+              <button class="viz-pill" data-viz="wave" type="button">Wave</button>
+              <button class="viz-pill" data-viz="orb" type="button">Orb</button>
+            </div>
+          </div>
+
+          <canvas id="visualizerCanvas" class="visualizer-box visualizer-tall"></canvas>
+
+          <div class="np-transport">
+            <button id="musicShuffleBtn" class="icon-btn" type="button" title="Shuffle playlist" aria-label="Toggle shuffle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            </button>
+            <button id="musicPrevBtn" class="icon-btn" type="button" aria-label="Previous track">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+            </button>
+            <button id="musicPlayBtn" class="btn btn-primary btn-sm" type="button" style="min-width:128px;padding:10px 18px;">Play Studio</button>
+            <button id="musicNextBtn" class="icon-btn" type="button" aria-label="Next track">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+            </button>
+            <button id="musicMuteBtn" class="icon-btn" type="button" title="Mute / Unmute" aria-label="Toggle mute">
+              <svg id="musicMuteSvg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </button>
+          </div>
+          <div id="localTrackProgressWrap" class="local-progress-wrap" style="display:none;">
+            <span id="localCurTime" class="muted" style="font-family:var(--font-mono);font-size:0.7rem;">00:00</span>
+            <input id="localSeekSlider" type="range" min="0" max="100" value="0" style="flex:1;accent-color:var(--accent);">
+            <span id="localDurTime" class="muted" style="font-family:var(--font-mono);font-size:0.7rem;">00:00</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div class="card-title">Sound Library (15 Synth + Local)</div>
+            <div class="row-gap" style="gap:6px;">
+              <button id="importAudioBtn" class="btn btn-soft btn-xs" type="button">+ Import Audio</button>
+              <input id="importAudioInput" type="file" accept="audio/*" multiple style="display:none;">
+            </div>
+          </div>
+
+          <div id="playlistCatRow" class="filter-pills" style="margin-bottom:10px;">
+            <button class="filter-pill active" data-pl-cat="all" type="button">All</button>
+            <button class="filter-pill" data-pl-cat="waves" type="button">Focus Waves</button>
+            <button class="filter-pill" data-pl-cat="beats" type="button">Beats &amp; Keys</button>
+            <button class="filter-pill" data-pl-cat="nature" type="button">Nature</button>
+            <button class="filter-pill" data-pl-cat="local" type="button">Local Files</button>
+          </div>
+
+          <div id="localTracksWrap" style="display:none;margin-bottom:10px;">
+            <div class="muted" style="font-size:0.71rem;margin-bottom:6px;">Imported offline audio (active for this session, routed through EQ &amp; reverb):</div>
+            <div id="localTracksList" class="task-list"></div>
+          </div>
+
+          <div id="playlistGrid" class="playlist-grid"></div>
+        </div>
+      </div>
+
+      <!-- Right Column: Studio Mixer, Brainwaves, EQ & Smart Playback -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-header" style="margin-bottom:8px;">
+            <div class="card-title">Studio Layer Mixer</div>
+            <span class="muted">Limiter • Stereo Bus</span>
+          </div>
+
+          <div class="slider-row">
+            <label for="masterVol">Master Volume</label>
+            <input id="masterVol" type="range" min="0" max="100" value="65">
+            <span id="masterVolVal" class="slider-val">65%</span>
+          </div>
+          <div class="slider-row">
+            <label for="synthVol">Music / Track</label>
+            <input id="synthVol" type="range" min="0" max="100" value="80">
+            <span id="synthVolVal" class="slider-val">80%</span>
+          </div>
+          <div class="slider-row">
+            <label for="rainVol">Soft Rain</label>
+            <input id="rainVol" type="range" min="0" max="100" value="25">
+            <span id="rainVolVal" class="slider-val">25%</span>
+          </div>
+          <div class="slider-row">
+            <label for="oceanVol">Ocean Breeze</label>
+            <input id="oceanVol" type="range" min="0" max="100" value="0">
+            <span id="oceanVolVal" class="slider-val">0%</span>
+          </div>
+          <div class="slider-row">
+            <label for="fireVol">Campfire Crackle</label>
+            <input id="fireVol" type="range" min="0" max="100" value="0">
+            <span id="fireVolVal" class="slider-val">0%</span>
+          </div>
+          <div class="slider-row">
+            <label for="typingVol">Keyboard Typing</label>
+            <input id="typingVol" type="range" min="0" max="100" value="0">
+            <span id="typingVolVal" class="slider-val">0%</span>
+          </div>
+          <div class="slider-row">
+            <label for="brownVol">Brown Noise</label>
+            <input id="brownVol" type="range" min="0" max="100" value="15">
+            <span id="brownVolVal" class="slider-val">15%</span>
+          </div>
+          <div class="slider-row">
+            <label for="vinylVol">Vinyl Warmth</label>
+            <input id="vinylVol" type="range" min="0" max="100" value="20">
+            <span id="vinylVolVal" class="slider-val">20%</span>
+          </div>
+
+          <div class="studio-divider">
+            <div class="row-between" style="margin-bottom:4px;">
+              <span style="font-size:0.8rem;font-weight:700;">Brainwave Entrainment</span>
+              <select id="binauralModeSelect" class="select" style="padding:4px 8px;font-size:0.74rem;">
+                <option value="auto">Auto (Track)</option>
+                <option value="40">40Hz Gamma (Focus)</option>
+                <option value="14">14Hz Beta (Alert)</option>
+                <option value="10">10Hz Alpha (Calm)</option>
+                <option value="6">6Hz Theta (Memory)</option>
+                <option value="2">2Hz Delta (Deep Rest)</option>
+                <option value="0">Off</option>
+              </select>
+            </div>
+            <div class="slider-row">
+              <label for="binauralVol">Wave Level</label>
+              <input id="binauralVol" type="range" min="0" max="100" value="10">
+              <span id="binauralVolVal" class="slider-val">10%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="margin-bottom:8px;">
+            <div class="card-title">Mastering FX &amp; 3-Band EQ</div>
+            <button id="resetFxBtn" class="btn btn-soft btn-xs" type="button">Reset FX</button>
+          </div>
+
+          <div class="slider-row">
+            <label for="reverbSlider">Reverb Space</label>
+            <input id="reverbSlider" type="range" min="0" max="100" value="35">
+            <span id="reverbVal" class="slider-val">35%</span>
+          </div>
+          <div class="slider-row">
+            <label for="tempoSlider">Tempo</label>
+            <input id="tempoSlider" type="range" min="75" max="125" step="5" value="100">
+            <span id="tempoVal" class="slider-val">1.00×</span>
+          </div>
+          <div class="eq-grid">
+            <div class="eq-band">
+              <span class="muted">Bass</span>
+              <input id="eqBassSlider" type="range" min="-12" max="12" step="1" value="2">
+              <span id="eqBassVal" class="eq-db">+2dB</span>
+            </div>
+            <div class="eq-band">
+              <span class="muted">Mid</span>
+              <input id="eqMidSlider" type="range" min="-12" max="12" step="1" value="0">
+              <span id="eqMidVal" class="eq-db">0dB</span>
+            </div>
+            <div class="eq-band">
+              <span class="muted">Treble</span>
+              <input id="eqTrebleSlider" type="range" min="-12" max="12" step="1" value="-1">
+              <span id="eqTrebleVal" class="eq-db">-1dB</span>
+            </div>
+          </div>
+
+          <div class="mt-12">
+            <div class="toggle-row">
+              <span>Auto-fade sleep timer</span>
+              <div class="row-gap" style="gap:6px;">
+                <span id="musicSleepRemaining" class="muted" style="font-family:var(--font-mono);font-size:0.74rem;"></span>
+                <select id="musicSleepSelect" class="select" style="padding:6px 10px;font-size:0.8rem;">
+                  <option value="0">Off</option>
+                  <option value="15">15 min</option>
+                  <option value="30">30 min</option>
+                  <option value="45">45 min</option>
+                  <option value="60">60 min</option>
+                  <option value="session">End of session</option>
+                </select>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <span>Auto-play music with timer</span>
+              <button id="autoMusicSwitch" class="switch on" type="button" role="switch" aria-checked="true"></button>
+            </div>
+            <div class="toggle-row">
+              <span>Soften music during breaks</span>
+              <button id="duckBreakSwitch" class="switch on" type="button" role="switch" aria-checked="true"></button>
+            </div>
+            <div class="toggle-row">
+              <span>Auto-rotate tracks (4m fade)</span>
+              <button id="autoNextTrackSwitch" class="switch" type="button" role="switch" aria-checked="false"></button>
+            </div>
+            <div class="toggle-row">
+              <span>Completion chime sound</span>
+              <select id="chimeSelect" class="select" style="padding:6px 10px;font-size:0.8rem;">
+                <option value="zen">Zen Singing Bowl</option>
+                <option value="chime">Soft Bell Triad</option>
+                <option value="piano">Warm Piano Chord</option>
+                <option value="pulse">Gentle Digital Pulse</option>
+                <option value="off">Silent</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: PROGRESS ANALYTICS & DAILY CHECK-IN -->
+  <section id="view-analytics" class="view">
+    <div class="row-between" style="margin-bottom:12px;">
+      <div>
+        <div style="font-size:1.05rem;font-weight:700;">Progress Analytics</div>
+        <div class="muted">Focus rhythm, personal records, mood insights & daily check-in</div>
+      </div>
+      <div class="row-gap" style="gap:6px;">
+        <button id="exportReportBtn" class="btn btn-soft btn-sm" type="button">Report .md</button>
+        <button id="exportCsvBtn" class="btn btn-soft btn-sm" type="button">CSV</button>
+        <button id="sampleDataBtn" class="btn btn-soft btn-sm" type="button">Sample Week</button>
+        <button id="logManualBtn" class="btn btn-primary btn-sm" type="button" style="min-width:auto;padding:8px 14px;">+ Log</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Today's Focus</div>
+        <div id="kpiToday" class="kpi-value">0m</div>
+        <div id="kpiTodaySub" class="kpi-sub">0 sessions</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Study Streak</div>
+        <div id="kpiStreak" class="kpi-value" style="color:var(--gold);">0 days</div>
+        <div id="kpiBestStreak" class="kpi-sub">Best: 0 days</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Study Time</div>
+        <div id="kpiTotal" class="kpi-value">0.0h</div>
+        <div id="kpiTotalSessions" class="kpi-sub">0 blocks logged</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Focus Quality</div>
+        <div id="kpiQuality" class="kpi-value">—</div>
+        <div class="kpi-sub">Post-session rating</div>
+      </div>
+    </div>
+
+    <div id="analyticsInsights" class="insight-strip"></div>
+
+    <!-- Daily Study Wellness Check-In -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header" style="margin-bottom:10px;">
+        <div class="card-title">Today's Study Check-In</div>
+        <div class="row-gap" style="gap:6px;">
+          <span class="muted" style="font-size:0.75rem;">💧 Water:</span>
+          <button id="waterMinusBtn" class="btn btn-soft btn-xs" type="button">−</button>
+          <span id="waterCountLabel" style="font-family:var(--font-mono);font-weight:700;font-size:0.82rem;">0/8</span>
+          <button id="waterPlusBtn" class="btn btn-soft btn-xs" type="button">+</button>
+        </div>
+      </div>
+      <div id="dailyCheckinRow" class="checkin-grid"></div>
+    </div>
+
+    <div class="grid-2-equal">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Last 7 Days (Minutes)</div>
+          <span id="weeklyTotalLabel" class="muted">0m total</span>
+        </div>
+        <div id="barChartWrap" class="chart-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Subject Distribution</div>
+          <span class="muted">Balance check</span>
+        </div>
+        <div id="donutChartWrap" class="row-between" style="justify-content:center;gap:18px;"></div>
+      </div>
+    </div>
+
+    <div class="grid-2-equal mt-16">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Personal Records (PRs)</div>
+          <span class="muted">All-time bests</span>
+        </div>
+        <div id="prWrap" class="pr-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Mood vs. Focus Quality</div>
+          <span class="muted">Avg ★ per mood</span>
+        </div>
+        <div id="moodChartWrap" class="tod-list"></div>
+      </div>
+    </div>
+
+    <div class="grid-2-equal mt-16">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">12-Week Consistency Heatmap</div>
+          <span class="muted">84-day grid</span>
+        </div>
+        <div id="heatmapGrid" class="heatmap-grid"></div>
+        <div class="row-between muted mt-12">
+          <span>Less</span>
+          <div class="row-gap">
+            <span class="heat-cell" style="width:12px;height:12px;display:inline-block;"></span>
+            <span class="heat-cell heat-1" style="width:12px;height:12px;display:inline-block;"></span>
+            <span class="heat-cell heat-2" style="width:12px;height:12px;display:inline-block;"></span>
+            <span class="heat-cell heat-3" style="width:12px;height:12px;display:inline-block;"></span>
+            <span class="heat-cell heat-4" style="width:12px;height:12px;display:inline-block;"></span>
+          </div>
+          <span>More</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Best Focus Time of Day</div>
+          <span class="muted">When you study most</span>
+        </div>
+        <div id="timeOfDayWrap" class="tod-list"></div>
+      </div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-header">
+        <div class="card-title">Recent Sessions</div>
+        <select id="historyFilterSelect" class="select" style="padding:5px 9px;font-size:0.78rem;"></select>
+      </div>
+      <div id="sessionHistoryList" class="task-list" style="max-height:260px;overflow-y:auto;"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 5: ACHIEVEMENTS, SETTINGS & BACKUP -->
+  <section id="view-sync" class="view">
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Streak Shield & Achievements (18)</div>
+            <span id="freezeTokenBadge" class="pill-stat" style="padding:4px 10px;font-size:0.75rem;">🛡️ 1 Freeze</span>
+          </div>
+          <p class="muted" style="margin-bottom:12px;">
+            Earn 1 Streak Freeze for every 3 consecutive study days. Unlock all 18 badges across focus, quizzes, clean runs, habits & distance!
+          </p>
+          <div id="badgeGrid" class="badge-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Backup & Restore (Offline)</div>
+          </div>
+          <p class="muted" style="margin-bottom:12px;">
+            Export a full JSON backup of all sessions, tasks, flashcards, exams, timetable, formulas, notes & settings.
+          </p>
+          <div class="row-gap" style="margin-bottom:10px;">
+            <button id="exportJsonBtn" class="btn btn-primary btn-sm" type="button" style="min-width:auto;padding:9px 14px;">Export JSON</button>
+            <button id="importJsonBtn" class="btn btn-soft btn-sm" type="button">Import JSON</button>
+            <input id="importJsonFile" type="file" accept=".json,application/json" style="display:none;">
+            <button id="exportSettingsCsvBtn" class="btn btn-soft btn-sm" type="button">Export CSV</button>
+            <button id="shareSummaryBtn" class="btn btn-soft btn-sm" type="button">Share Progress</button>
+          </div>
+          <div style="padding-top:10px;border-top:1px solid var(--border);">
+            <div class="row-between">
+              <span class="muted" style="font-weight:600;">Compact Sync Code</span>
+              <div class="row-gap" style="gap:6px;">
+                <button id="genSyncCodeBtn" class="btn btn-soft btn-xs" type="button">Generate & Copy</button>
+                <button id="applySyncCodeBtn" class="btn btn-soft btn-xs" type="button">Restore Code</button>
+              </div>
+            </div>
+            <textarea id="syncCodeBox" class="input sync-code-box" placeholder="Paste a StudySpark backup code here to restore..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Profile, Themes & Settings</div>
+        </div>
+
+        <div class="toggle-row" style="padding-top:0;">
+          <span>Driver / Student name</span>
+          <input id="profileNameInput" class="input" type="text" placeholder="Your name" style="width:140px;padding:6px 10px;font-size:0.82rem;">
+        </div>
+
+        <div style="font-size:0.82rem;font-weight:700;margin:10px 0 8px;">Themes (9 Minimalist Palettes)</div>
+        <div class="theme-grid" id="themeGrid">
+          <button class="theme-btn active" data-theme-choice="minimal-light" type="button">
+            <span class="swatch" style="background:linear-gradient(135deg,#ff4d2e,#f6f6f3);"></span>Minimal Light
+          </button>
+          <button class="theme-btn" data-theme-choice="night-study" type="button">
+            <span class="swatch" style="background:linear-gradient(135deg,#fef08a,#07080d);"></span>Night Study
+          </button>
+          <button class="theme-btn" data-theme-choice="obsidian" type="button">
+            <span class="swatch" style="background:linear-gradient(135deg,#ff5a36,#0c0c0e);"></span>Minimal Dark
+          </button>
+          <button class="theme-btn" data-theme-choice="violet" type="button">
+            <span class="swatch" style="background:linear-gradient(135deg,#9b8cff,#16161f);"></span>Obsidian Violet
+          </button>
+          <button class="theme-btn" data-theme-choice="daylight" type="button">
+            <span class="swatch" style="background:linear-gradient(135deg,#6c5ce7,#f4f3fa);"></span>Crisp Daylight
+          </button>
+          <button class="theme-btn" data-theme-choice="terracotta" type="button">
+            <span class="swatch" style="background:linear-gradient(135deg,#e06348,#dba44d);"></span>Warm Terracotta
+          </button>
+          <button class="theme-btn" data-theme-choice="forest" type="button">
+            <span class="swatch" style="background:linear-gradient(135deg,#52c47c,#132019);"></span>Forest Calm
+          </button>
+          <button class="theme-btn" data-theme-choice="sunset" type="button">
+            <span class="swatch" style="background:linear-gradient(135deg,#fb7185,#2a1638);"></span>Sunset Drift
+          </button>
+          <button class="theme-btn" data-theme-choice="cyber" type="button">
+            <span class="swatch" style="background:linear-gradient(135deg,#2dd4bf,#0b1315);"></span>Cyber Mint
+          </button>
+        </div>
+
+        <div class="mt-16">
+          <div class="slider-row">
+            <label for="pomoMinsInput">Pomodoro Focus</label>
+            <input id="pomoMinsInput" type="range" min="10" max="90" step="5" value="25">
+            <span id="pomoMinsVal" class="slider-val">25m</span>
+          </div>
+          <div class="slider-row">
+            <label for="shortBreakInput">Short Break</label>
+            <input id="shortBreakInput" type="range" min="2" max="20" step="1" value="5">
+            <span id="shortBreakVal" class="slider-val">5m</span>
+          </div>
+          <div class="slider-row">
+            <label for="longBreakInput">Long Break</label>
+            <input id="longBreakInput" type="range" min="10" max="35" step="5" value="15">
+            <span id="longBreakVal" class="slider-val">15m</span>
+          </div>
+          <div class="slider-row">
+            <label for="dailyGoalInput">Daily Study Goal</label>
+            <input id="dailyGoalInput" type="range" min="30" max="420" step="15" value="120">
+            <span id="dailyGoalVal" class="slider-val">120m</span>
+          </div>
+          <div class="slider-row">
+            <label for="blueLightInput">Eye-Care Warm Tint</label>
+            <input id="blueLightInput" type="range" min="0" max="40" step="2" value="0">
+            <span id="blueLightVal" class="slider-val">0%</span>
+          </div>
+        </div>
+
+        <div class="mt-12">
+          <div class="toggle-row">
+            <span>Dynamic theme per subject</span>
+            <button id="subjectThemeSwitch" class="switch on" type="button" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="toggle-row">
+            <span>Auto-start breaks</span>
+            <button id="autoBreakSwitch" class="switch" type="button" role="switch" aria-checked="false"></button>
+          </div>
+          <div class="toggle-row">
+            <span>Keep screen awake</span>
+            <button id="keepScreenSwitch" class="switch on" type="button" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div>Eco Battery Saver</div>
+              <div id="ecoStatusLabel" class="muted" style="font-size:0.7rem;">Cuts blurs, idle FPS &amp; wake locks</div>
+            </div>
+            <select id="batterySaverSelect" class="select" style="padding:5px 8px;font-size:0.78rem;">
+              <option value="auto" selected>Auto (System)</option>
+              <option value="on">Always On</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+          <div class="toggle-row">
+            <span>Haptic feedback (Android)</span>
+            <button id="hapticsSwitch" class="switch on" type="button" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div>Daily study reminder</div>
+              <div id="notifStatusLabel" class="muted" style="font-size:0.7rem;">Tap switch to enable</div>
+            </div>
+            <div class="row-gap" style="gap:6px;">
+              <input id="dailyRemTime" class="input" type="time" value="19:00" style="padding:5px 8px;font-size:0.78rem;">
+              <button id="dailyRemSwitch" class="switch" type="button" role="switch" aria-checked="false"></button>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <span>Add custom subject</span>
+            <form id="subjectForm" class="row-gap">
+              <input id="newSubjectInput" class="input" type="text" placeholder="Subject" style="width:105px;padding:6px 9px;font-size:0.8rem;" required>
+              <input id="newSubjectColor" type="color" value="#18181b" title="Pick subject color" style="width:32px;height:32px;border:1px solid var(--border);border-radius:8px;background:var(--bg-elevated);cursor:pointer;padding:2px;">
+              <button class="btn btn-soft btn-sm" type="submit">Add</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="mt-12">
+          <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;">Manage Subjects</div>
+          <div id="subjectManageList" class="subject-manage-list"></div>
+        </div>
+
+        <div class="mt-16 row-between" style="gap:8px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:0.82rem;font-weight:700;">Quick Settings Tile (Pit-Wall)</div>
+            <div class="muted" style="font-size:0.7rem;">1 live tile + long-press Sport-Chrono Dial</div>
+          </div>
+          <div class="row-gap" style="gap:6px;">
+            <button id="pinQsTileBtn" class="btn btn-primary btn-sm" type="button" style="min-width:auto;padding:7px 12px;">Pin Tile</button>
+            <button id="openChronoDialBtn" class="btn btn-soft btn-sm" type="button">Chrono Dial</button>
+          </div>
+        </div>
+
+        <div class="mt-16 row-between">
+          <span class="muted">Alerts & 3-day car reminder</span>
+          <div class="row-gap" style="gap:6px;">
+            <button id="testNotifBtn" class="btn btn-soft btn-sm" type="button">Test Alert</button>
+            <button id="testInactivityBtn" class="btn btn-soft btn-sm" type="button">3-Day Alert</button>
+          </div>
+        </div>
+
+        <div class="mt-12 row-between">
+          <span class="muted">Reset all local data</span>
+          <button id="resetAllDataBtn" class="btn btn-danger btn-sm" type="button">Clear Data</button>
+        </div>
+
+        <div id="appVersionFooter" class="muted mt-16" style="text-align:center;font-size:0.72rem;padding-top:10px;border-top:1px solid var(--border);">
+          StudySpark v3.4.0 • 100% Offline • Zero Tracking
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav" aria-label="Main Navigation">
+  <button class="nav-btn active" data-view="focus" type="button">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+    <span>Focus</span>
+  </button>
+  <button class="nav-btn" data-view="study" type="button" style="position:relative;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 10h6"/><path d="M9 14h4"/></svg>
+    <span>Study</span>
+    <span class="nav-badge nav-badge-float" data-study-badge style="display:none;">0</span>
+  </button>
+  <button class="nav-btn" data-view="music" type="button">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    <span>Music</span>
+  </button>
+  <button class="nav-btn" data-view="analytics" type="button">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>Stats</span>
+  </button>
+  <button class="nav-btn" data-view="sync" type="button">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Settings</span>
+  </button>
+</nav>
+
+<!-- Driver License / Garage Stats Card Modal -->
+<div id="licenseModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="licenseModalTitle">
+  <div class="modal-card license-card">
+    <div id="licenseModalTitle" style="font-size:0.75rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;">StudySpark Super License</div>
+    <div id="licenseCardBody"></div>
+    <div class="row-between mt-16">
+      <button id="closeLicenseBtn" class="btn btn-soft btn-sm" type="button">Close</button>
+      <button id="shareLicenseBtn" class="btn btn-primary btn-sm" type="button" style="min-width:auto;padding:9px 16px;">Share Card</button>
+    </div>
+  </div>
+</div>
+
+<!-- Session Reflection / Manual Log Modal -->
+<div id="sessionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div id="modalTitle" style="font-size:1.1rem;font-weight:800;text-align:center;">Session Complete!</div>
+    <div id="modalSubtitle" class="muted" style="text-align:center;margin-top:4px;">Rate your focus to log this block</div>
+
+    <div id="manualFields" style="display:none;margin-top:12px;">
+      <div class="input-row">
+        <select id="manualSubject" class="select input-grow"></select>
+        <input id="manualMinutes" class="input" type="number" min="1" max="240" value="25" style="width:92px;" placeholder="Mins">
+      </div>
+    </div>
+
+    <div class="star-row" id="starRow">
+      <button class="star-btn" data-star="1" type="button">★</button>
+      <button class="star-btn" data-star="2" type="button">★</button>
+      <button class="star-btn" data-star="3" type="button">★</button>
+      <button class="star-btn active" data-star="4" type="button">★</button>
+      <button class="star-btn active" data-star="5" type="button">★</button>
+    </div>
+
+    <input id="sessionNoteInput" class="input" style="width:100%;" type="text" placeholder="Optional 1-line note (e.g., Finished optics chapter)">
+
+    <div class="row-between mt-16">
+      <button id="cancelModalBtn" class="btn btn-soft btn-sm" type="button">Dismiss</button>
+      <button id="saveSessionBtn" class="btn btn-primary btn-sm" type="button" style="min-width:130px;">Save & Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Clear Modal -->
+<div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div style="font-size:1.05rem;font-weight:800;">Clear All Local Study Data?</div>
+    <p class="muted mt-12">This will reset your sessions, streak, XP, tasks, flashcards, exams, timetable, formulas, notes, and settings on this device.</p>
+    <div class="row-between mt-16">
+      <button id="cancelClearBtn" class="btn btn-soft btn-sm" type="button">Cancel</button>
+      <button id="confirmClearBtn" class="btn btn-danger btn-sm" type="button">Yes, Clear Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- Save Today's Progress Modal -->
+<div id="leaveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="leaveModalTitle">
+  <div class="modal-card">
+    <div id="leaveModalTitle" style="font-size:1.08rem;font-weight:800;text-align:center;">Save Today's Study Progress?</div>
+    <div id="leaveModalDesc" class="muted" style="text-align:center;margin-top:6px;">Store your sessions, active timer, and streak safely before leaving.</div>
+    <div id="leaveSummaryBox" style="margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--bg-elevated);border:1px solid var(--border);font-size:0.84rem;display:flex;flex-direction:column;gap:5px;"></div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">
+      <button id="confirmSaveDayBtn" class="btn btn-primary" type="button" style="width:100%;">Save Today's Progress</button>
+      <div class="row-between">
+        <button id="saveAndDownloadBtn" class="btn btn-soft btn-sm" type="button" style="flex:1;">Save + Export JSON</button>
+        <button id="dismissLeaveBtn" class="btn btn-soft btn-sm" type="button" style="flex:1;">Keep Studying</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3-Day Inactivity Supercar Engine Reminder Modal -->
+<div id="inactivityModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="inactivityTitle">
+  <div class="modal-card" style="text-align:center;">
+    <div style="font-size:2rem;margin-bottom:4px;">🏎️⛽🔥</div>
+    <div id="inactivityTitle" style="font-size:1.1rem;font-weight:800;">Engine Getting Cold, Bro!</div>
+    <p id="inactivityBody" class="muted" style="margin-top:8px;font-size:0.88rem;line-height:1.5;"></p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">
+      <button id="startEngineNowBtn" class="btn btn-primary" type="button" style="width:100%;">Start Engine & Ride Now</button>
+      <button id="dismissInactivityBtn" class="btn btn-soft btn-sm" type="button" style="width:100%;">Later</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

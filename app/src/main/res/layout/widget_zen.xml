@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/zen_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@drawable/widget_zen_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="ZEN FOCUS"
+            android:textColor="#A1A1AA"
+            android:textSize="10sp"
+            android:letterSpacing="0.12"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/zen_today"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0m today"
+            android:textColor="#71717A"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="“Deep work is the superpower of the 21st century.”"
+        android:textColor="#F4F4F5"
+        android:textSize="13sp"
+        android:textStyle="italic" />
+
+    <Button
+        android:id="@+id/zen_btn"
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/widget_emerald_btn"
+        android:text="Enter Zen Mode"
+        android:textAllCaps="false"
+        android:textColor="#09090B"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+</LinearLayout>

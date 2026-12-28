@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/exam_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="14dp"
+    android:background="@drawable/widget_crimson_bg">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="EXAM COUNTDOWN RADAR"
+        android:textColor="#A1A1AA"
+        android:textSize="10sp"
+        android:letterSpacing="0.12"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/exam_days"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="--d"
+            android:textColor="#EF4444"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/exam_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Next Exam"
+                android:textColor="#FAFAFA"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/exam_sub"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tap to open Study Hub"
+                android:textColor="#71717A"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/exam_btn"
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/widget_purple_btn"
+        android:text="Quick Review"
+        android:textAllCaps="false"
+        android:textColor="#FCA5A5"
+        android:textSize="12sp"
+        android:letterSpacing="0.06"
+        android:textStyle="bold" />
+</LinearLayout>

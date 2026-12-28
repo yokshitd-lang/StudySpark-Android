@@ -1,0 +1,16 @@
+{
+  "name": "StudySpark \u2014 Offline Student Focus Timer",
+  "short_name": "StudySpark",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f6f3",
+  "theme_color": "#f6f6f3",
+  "icons": [
+    {
+      "src": "assets/images/app-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
