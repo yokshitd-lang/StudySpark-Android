@@ -3125,4 +3125,88 @@ body.eco-mode.glass-ui .toast {
   margin-left: auto;
 }
 
+/* ---------- STUDYSPARK v3.7 CAR-MATCHED STARRY NIGHT SKY WALLPAPERS ---------- */
+.wallpaper-layer {
+  background-color: #050506;
+  transition: background-image 0.45s ease;
+}
+.wallpaper-layer.photo-sky {
+  background-size: cover;
+  background-position: center bottom;
+}
+
+/* Ensure crisp dark AMOLED glass & white text whenever a starry night sky photo is active,
+   even if the user currently has Minimal Light or Daylight selected */
+body.has-photo-sky {
+  color: #f4f6fb;
+  --text: #f4f6fb;
+  --text-muted: #c2c8d8;
+  --text-dim: #8b93a8;
+  --border: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --glass-rgb: 9, 11, 18;
+  --glass-edge-rgb: 255, 255, 255;
+  --glass-primary-rgb: 255, 255, 255;
+  --glass-primary-text: #ffffff;
+  --wp-dim-rgb: 4, 5, 10;
+}
+body.has-photo-sky .sky-backdrop {
+  opacity: 0.04 !important;
+}
+body.has-photo-sky .sky-canvas {
+  display: none !important;
+}
+body.has-photo-sky .dial-track {
+  stroke: rgba(255, 255, 255, 0.22);
+}
+body.has-photo-sky .dial-tick {
+  stroke: rgba(255, 255, 255, 0.28);
+}
+body.has-photo-sky .dial-tick.major {
+  stroke: rgba(255, 255, 255, 0.62);
+}
+body.has-photo-sky .time-readout,
+body.has-photo-sky .brand-title,
+body.has-photo-sky .card-title,
+body.has-photo-sky .active-task-label,
+body.has-photo-sky .phase-badge {
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55) !important;
+}
+body.has-photo-sky .phase-badge:not(.break) {
+  background: color-mix(in srgb, var(--accent) 26%, rgba(0, 0, 0, 0.35));
+  color: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+body.has-photo-sky .subject-chip.active {
+  background: color-mix(in srgb, var(--accent) 28%, rgba(0, 0, 0, 0.28));
+  color: #ffffff;
+  border-color: var(--accent);
+}
+body.has-photo-sky .pill-stat.streak {
+  background: rgba(245, 185, 83, 0.18);
+  color: #fde68a;
+  border-color: rgba(245, 185, 83, 0.38);
+}
+body.has-photo-sky .btn-nitro {
+  color: #67e8f9;
+  border-color: rgba(34, 211, 238, 0.45);
+}
+.wp-swatch-photo {
+  background-size: cover;
+  background-position: center 45%;
+  background-repeat: no-repeat;
+}
+.wp-swatch-auto {
+  background:
+    radial-gradient(circle at 20% 25%, rgba(239, 68, 68, 0.85), transparent 55%),
+    radial-gradient(circle at 82% 28%, rgba(14, 165, 233, 0.85), transparent 55%),
+    radial-gradient(circle at 50% 80%, rgba(139, 92, 246, 0.90), transparent 60%),
+    linear-gradient(135deg, #09090b, #1e1b4b);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+
 

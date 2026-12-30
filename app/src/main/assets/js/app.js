@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '3.6.0';
+  const APP_VERSION = '3.7.0';
   const APP_ICON_URI = (document.getElementById('appFavicon') && document.getElementById('appFavicon').getAttribute('href')) || '';
 
   try {
@@ -450,10 +450,10 @@
         blockerEnabled: true,
         liveNotifEnabled: true,
         glassEnabled: true,
-        glassOpacity: 24,
-        glassBlur: 10,
-        wallpaperPreset: 'none',
-        wallpaperDim: 36,
+        glassOpacity: 18,
+        glassBlur: 8,
+        wallpaperPreset: 'auto-car',
+        wallpaperDim: 22,
         blueLight: 0,
         dailyReminderEnabled: false,
         dailyReminderTime: '19:00',
@@ -531,10 +531,10 @@
     m.settings.blockerEnabled = m.settings.blockerEnabled !== false;
     m.settings.liveNotifEnabled = m.settings.liveNotifEnabled !== false;
     m.settings.glassEnabled = m.settings.glassEnabled !== false;
-    m.settings.glassOpacity = Math.max(0, Math.min(100, Number(m.settings.glassOpacity ?? 24)));
-    m.settings.glassBlur = Math.max(0, Math.min(24, Number(m.settings.glassBlur ?? 10)));
-    m.settings.wallpaperDim = Math.max(0, Math.min(80, Number(m.settings.wallpaperDim ?? 36)));
-    m.settings.wallpaperPreset = typeof m.settings.wallpaperPreset === 'string' ? m.settings.wallpaperPreset : 'none';
+    m.settings.glassOpacity = Math.max(0, Math.min(100, Number(m.settings.glassOpacity ?? 18)));
+    m.settings.glassBlur = Math.max(0, Math.min(24, Number(m.settings.glassBlur ?? 8)));
+    m.settings.wallpaperDim = Math.max(0, Math.min(80, Number(m.settings.wallpaperDim ?? 22)));
+    m.settings.wallpaperPreset = typeof m.settings.wallpaperPreset === 'string' ? m.settings.wallpaperPreset : 'auto-car';
     m.music = Object.assign({}, def.music, parsed.music || {});
     m.customMixes = Array.isArray(parsed.customMixes) ? parsed.customMixes : [];
     m.notes = Object.assign({}, def.notes, parsed.notes || {});
@@ -2362,7 +2362,9 @@
     const [cr, cg, cb] = hexToRgb(carHex); const carDark = !!paint.dark || (cr + cg + cb) < 110;
     if (!enabled) {
       ['--accent', '--accent-strong', '--accent-soft', '--accent-glow', '--ambient-1'].forEach(v => root.style.removeProperty(v));
-      repaintPorsche(carHex, carDark); return;
+      repaintPorsche(carHex, carDark);
+      applyWallpaperAndGlass();
+      return;
     }
     const [r, g, b] = hexToRgb(hex); const isLight = (state.theme === 'minimal-light' || state.theme === 'daylight');
     const isVeryDark = (r + g + b) < 110; const uiAccent = (isVeryDark && !isLight) ? '#52525b' : hex;
@@ -2373,6 +2375,7 @@
     root.style.setProperty('--accent-glow', `rgba(${ar}, ${ag}, ${ab}, ${isLight ? 0.22 : 0.38})`);
     root.style.setProperty('--ambient-1', `rgba(${ar}, ${ag}, ${ab}, ${isLight ? 0.08 : 0.18})`);
     repaintPorsche(carHex, carDark);
+    applyWallpaperAndGlass();
   }
 
   function repaintPorsche(hex, isVeryDark) {
@@ -2869,8 +2872,37 @@
     }
   }
 
-  /* ---------- TRANSPARENT GLASS & BACKGROUND WALLPAPER (v3.6) ---------- */
-  const WP_PRESETS = ['none', 'crimson-circuit', 'midnight-nebula', 'emerald-mist', 'sunset-drift', 'cyber-grid', 'frosted-aurora'];
+  /* ---------- TRANSPARENT GLASS & BACKGROUND WALLPAPER (v3.7) ---------- */
+  const SKY_WALLPAPERS = {
+    'sky-red':     { src: 'assets/images/wallpapers/sky-red.jpg',     label: 'Red Sky' },
+    'sky-blue':    { src: 'assets/images/wallpapers/sky-blue.jpg',    label: 'Blue Sky' },
+    'sky-gold':    { src: 'assets/images/wallpapers/sky-gold.jpg',    label: 'Gold Sky' },
+    'sky-green':   { src: 'assets/images/wallpapers/sky-green.jpg',   label: 'Green Sky' },
+    'sky-purple':  { src: 'assets/images/wallpapers/sky-purple.jpg',  label: 'Purple Sky' },
+    'sky-stealth': { src: 'assets/images/wallpapers/sky-stealth.jpg', label: 'Stealth Sky' }
+  };
+  const WP_PRESETS = ['none', 'auto-car', 'sky-red', 'sky-blue', 'sky-gold', 'sky-green', 'sky-purple', 'sky-stealth', 'crimson-circuit', 'midnight-nebula', 'emerald-mist', 'sunset-drift', 'cyber-grid', 'frosted-aurora'];
+  const GRAD_PRESETS = ['crimson-circuit', 'midnight-nebula', 'emerald-mist', 'sunset-drift', 'cyber-grid', 'frosted-aurora'];
+  function getEffectiveCarColor() {
+    const enabled = state.settings.subjectTheme !== false;
+    const sub = state.subjects.find(x => x.id === state.selectedSubjectId) || state.subjects[0];
+    const hex = (sub && sub.color) ? sub.color : '#ff4d2e';
+    const paint = PAINT_FINISHES.find(p => p.id === (state.carPaint || 'auto')) || PAINT_FINISHES[0];
+    const carHex = paint.id === 'auto' ? (enabled ? hex : '#e63222') : (paint.hex || '#e63222');
+    const [cr, cg, cb] = hexToRgb(carHex);
+    const sourceLabel = paint.id === 'auto' ? (enabled && sub ? sub.name : 'Guards Red') : paint.label;
+    return { carHex, carDark: !!paint.dark || (cr + cg + cb) < 110, sourceLabel };
+  }
+  function resolveSkyKeyForColor(hex, isDark) {
+    if (isDark) return 'sky-stealth';
+    const [r, g, b] = hexToRgb(hex || '#e63222');
+    const hue = rgbToHue(r, g, b);
+    if (hue < 24 || hue >= 332) return 'sky-red';
+    if (hue < 68) return 'sky-gold';
+    if (hue < 168) return 'sky-green';
+    if (hue < 248) return 'sky-blue';
+    return 'sky-purple';
+  }
   let customWallpaperUrl = null;
   const wallpaperDB = {
     open() {
@@ -2945,10 +2977,10 @@
   function applyWallpaperAndGlass() {
     const root = document.documentElement;
     const glassOn = state.settings.glassEnabled !== false;
-    const op = Math.max(0, Math.min(100, Number(state.settings.glassOpacity ?? 24)));
-    const blur = Math.max(0, Math.min(24, Number(state.settings.glassBlur ?? 10)));
-    const dim = Math.max(0, Math.min(80, Number(state.settings.wallpaperDim ?? 36)));
-    const preset = String(state.settings.wallpaperPreset || 'none');
+    const op = Math.max(0, Math.min(100, Number(state.settings.glassOpacity ?? 18)));
+    const blur = Math.max(0, Math.min(24, Number(state.settings.glassBlur ?? 8)));
+    const dim = Math.max(0, Math.min(80, Number(state.settings.wallpaperDim ?? 22)));
+    const preset = String(state.settings.wallpaperPreset || 'auto-car');
 
     document.body.classList.toggle('glass-ui', glassOn);
     const t = op / 100;
@@ -2964,25 +2996,51 @@
 
     const wpEl = document.getElementById('wallpaperLayer');
     const dimEl = document.getElementById('wallpaperDimOverlay');
+    let activeSkyKey = null;
+    let activeStatusText = 'Offline • Zero upload';
+    let isPhotoSky = false;
+
     if (wpEl) {
-      WP_PRESETS.forEach(p => { if (p !== 'none') wpEl.classList.remove('wp-' + p); });
+      GRAD_PRESETS.forEach(p => wpEl.classList.remove('wp-' + p));
+      wpEl.classList.remove('photo-sky');
+
       if (preset === 'custom' && customWallpaperUrl) {
         wpEl.style.backgroundImage = `url("${customWallpaperUrl}")`;
         wpEl.classList.add('active');
         if (dimEl) dimEl.classList.toggle('active', dim > 0);
         document.body.classList.add('has-wallpaper');
-      } else if (preset !== 'none' && WP_PRESETS.includes(preset)) {
-        wpEl.style.backgroundImage = '';
-        wpEl.classList.add('wp-' + preset);
-        wpEl.classList.add('active');
+        activeStatusText = (`Photo: ${customWallpaperName || 'Custom'}`).slice(0, 28);
+      } else if (preset === 'auto-car' || SKY_WALLPAPERS[preset]) {
+        const carInfo = getEffectiveCarColor();
+        activeSkyKey = preset === 'auto-car' ? resolveSkyKeyForColor(carInfo.carHex, carInfo.carDark) : preset;
+        const skyObj = SKY_WALLPAPERS[activeSkyKey];
+        wpEl.style.backgroundImage = `url("${skyObj.src}")`;
+        wpEl.classList.add('photo-sky', 'active');
         if (dimEl) dimEl.classList.toggle('active', dim > 0);
         document.body.classList.add('has-wallpaper');
+        isPhotoSky = true;
+        activeStatusText = preset === 'auto-car'
+          ? `Auto: ${skyObj.label} (${carInfo.sourceLabel})`
+          : `Sky: ${skyObj.label}`;
+      } else if (preset !== 'none' && GRAD_PRESETS.includes(preset)) {
+        wpEl.style.backgroundImage = '';
+        wpEl.classList.add('wp-' + preset, 'active');
+        if (dimEl) dimEl.classList.toggle('active', dim > 0);
+        document.body.classList.add('has-wallpaper');
+        activeStatusText = `Preset: ${preset.replace(/-/g, ' ')}`;
       } else {
         wpEl.style.backgroundImage = '';
         wpEl.classList.remove('active');
         if (dimEl) dimEl.classList.remove('active');
         document.body.classList.remove('has-wallpaper');
       }
+    }
+    document.body.classList.toggle('has-photo-sky', isPhotoSky);
+    if (isPhotoSky) {
+      nativeBridge.setThemeColors('#050506', false);
+    } else {
+      const meta = THEME_META[state.theme || 'minimal-light'] || THEME_META['minimal-light'];
+      nativeBridge.setThemeColors(meta.bg, meta.light);
     }
 
     // Sync Settings controls
@@ -2994,11 +3052,7 @@
     const clrBtn = document.getElementById('clearWallpaperBtn');
     const wpLbl = document.getElementById('wpCustomLabel');
     if (clrBtn) clrBtn.style.display = customWallpaperUrl ? 'inline-flex' : 'none';
-    if (wpLbl) {
-      wpLbl.textContent = (preset === 'custom' && customWallpaperUrl)
-        ? (`Photo: ${customWallpaperName || 'Custom'}`).slice(0, 26)
-        : (preset !== 'none' ? `Preset: ${preset.replace(/-/g, ' ')}` : 'Offline • Zero upload');
-    }
+    if (wpLbl) wpLbl.textContent = activeStatusText.slice(0, 32);
     const opIn = document.getElementById('glassOpacityInput'), opV = document.getElementById('glassOpacityVal');
     if (opIn && opV) { opIn.value = op; opV.textContent = op + '%'; }
     const blIn = document.getElementById('glassBlurInput'), blV = document.getElementById('glassBlurVal');
@@ -3220,7 +3274,7 @@
   function escapeHtml(str) { return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function updateNetworkIndicator() {
     document.getElementById('netDot').classList.toggle('offline', navigator.onLine === false);
-    document.getElementById('netStatusLabel').textContent = nativeBridge.isNative() ? 'v3.6 • Offline APK' : (navigator.onLine === false ? 'Offline Mode • Ready' : 'v3.6 • 100% Offline');
+    document.getElementById('netStatusLabel').textContent = nativeBridge.isNative() ? 'v3.7 • Offline APK' : (navigator.onLine === false ? 'Offline Mode • Ready' : 'v3.7 • 100% Offline');
   }
 
   /* ---------- DISTRACTION APP BLOCKER (v3.5) ---------- */

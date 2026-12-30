@@ -35,7 +35,7 @@
         </div>
         <div>
           <div class="brand-title">StudySpark</div>
-          <div class="brand-sub"><span class="status-dot"></span><span>v3.6 • Offline</span></div>
+          <div class="brand-sub"><span class="status-dot"></span><span>v3.7 • Offline</span></div>
         </div>
       </div>
 
@@ -84,7 +84,7 @@
         <div class="brand-title">StudySpark</div>
         <div class="brand-sub">
           <span id="netDot" class="status-dot"></span>
-          <span id="netStatusLabel">v3.6 • 100% Offline</span>
+          <span id="netStatusLabel">v3.7 • 100% Offline</span>
         </div>
       </div>
     </div>
@@ -1201,8 +1201,26 @@
             <span id="wpCustomLabel" class="wp-custom-chip">Offline • Zero upload</span>
           </div>
           <div class="wp-grid" id="wallpaperGrid">
-            <button class="wp-preset-btn active" data-wp="none" type="button">
-              <span class="wp-swatch" style="background:var(--bg);"></span>Off
+            <button class="wp-preset-btn active" data-wp="auto-car" type="button">
+              <span class="wp-swatch wp-swatch-auto">✦</span>Auto (Car)
+            </button>
+            <button class="wp-preset-btn" data-wp="sky-red" type="button">
+              <span class="wp-swatch wp-swatch-photo" style="background-image:url('assets/images/wallpapers/sky-red.jpg');"></span>Red Sky
+            </button>
+            <button class="wp-preset-btn" data-wp="sky-blue" type="button">
+              <span class="wp-swatch wp-swatch-photo" style="background-image:url('assets/images/wallpapers/sky-blue.jpg');"></span>Blue Sky
+            </button>
+            <button class="wp-preset-btn" data-wp="sky-gold" type="button">
+              <span class="wp-swatch wp-swatch-photo" style="background-image:url('assets/images/wallpapers/sky-gold.jpg');"></span>Gold Sky
+            </button>
+            <button class="wp-preset-btn" data-wp="sky-green" type="button">
+              <span class="wp-swatch wp-swatch-photo" style="background-image:url('assets/images/wallpapers/sky-green.jpg');"></span>Green Sky
+            </button>
+            <button class="wp-preset-btn" data-wp="sky-purple" type="button">
+              <span class="wp-swatch wp-swatch-photo" style="background-image:url('assets/images/wallpapers/sky-purple.jpg');"></span>Purple Sky
+            </button>
+            <button class="wp-preset-btn" data-wp="sky-stealth" type="button">
+              <span class="wp-swatch wp-swatch-photo" style="background-image:url('assets/images/wallpapers/sky-stealth.jpg');"></span>Stealth Sky
             </button>
             <button class="wp-preset-btn" data-wp="crimson-circuit" type="button">
               <span class="wp-swatch wp-crimson-circuit"></span>Crimson
@@ -1222,21 +1240,24 @@
             <button class="wp-preset-btn" data-wp="frosted-aurora" type="button">
               <span class="wp-swatch wp-frosted-aurora"></span>Aurora
             </button>
+            <button class="wp-preset-btn" data-wp="none" type="button">
+              <span class="wp-swatch" style="background:var(--bg);"></span>Off
+            </button>
           </div>
           <div class="slider-row">
             <label for="glassOpacityInput">Glass Opacity</label>
-            <input id="glassOpacityInput" type="range" min="0" max="100" step="2" value="24">
-            <span id="glassOpacityVal" class="slider-val">24%</span>
+            <input id="glassOpacityInput" type="range" min="0" max="100" step="2" value="18">
+            <span id="glassOpacityVal" class="slider-val">18%</span>
           </div>
           <div class="slider-row">
             <label for="glassBlurInput">Glass Blur</label>
-            <input id="glassBlurInput" type="range" min="0" max="24" step="1" value="10">
-            <span id="glassBlurVal" class="slider-val">10px</span>
+            <input id="glassBlurInput" type="range" min="0" max="24" step="1" value="8">
+            <span id="glassBlurVal" class="slider-val">8px</span>
           </div>
           <div class="slider-row">
             <label for="wallpaperDimInput">Wallpaper Dim</label>
-            <input id="wallpaperDimInput" type="range" min="0" max="80" step="2" value="36">
-            <span id="wallpaperDimVal" class="slider-val">36%</span>
+            <input id="wallpaperDimInput" type="range" min="0" max="80" step="2" value="22">
+            <span id="wallpaperDimVal" class="slider-val">22%</span>
           </div>
         </div>
 
@@ -1360,7 +1381,7 @@
         </div>
 
         <div id="appVersionFooter" class="muted mt-16" style="text-align:center;font-size:0.72rem;padding-top:10px;border-top:1px solid var(--border);">
-          StudySpark v3.6.0 • 100% Offline • Zero Tracking
+          StudySpark v3.7.0 • 100% Offline • Zero Tracking
         </div>
       </div>
     </div>
