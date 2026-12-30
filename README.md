@@ -1,8 +1,9 @@
-# StudySpark v3.7.0
+# StudySpark v3.8.0
 
 100% offline-first Android student focus timer built with zero external dependencies and **zero `INTERNET` permission**.
 
 ## Highlights
+- **Pure Crystal-Transparent UI (v3.8):** Every button (including **Start Focus**), active mode tab, subject chip, badge, switch, card, telemetry bar, input, modal, sidebar, and bottom navigation defaults to **`0%` opacity / `0px` blur / `10%` dim** — zero milky fills or hazy blur obscuring the starry Milky Way sky, with razor-sharp hairline outlines and glowing colored active borders! Adjustable anytime in Settings.
 - **Auto-Car Starry Night Sky Wallpapers (v3.7):** 6 bundled photorealistic Milky Way mountain-lake night sky wallpapers (`720×1280`, offline!) that **automatically switch to match your active car paint / subject color** in `Auto (Car)` mode: **Red Sky** (*Maths / Guards Red*), **Blue Sky** (*Physics / Miami Blue*), **Gold Sky** (*Chemistry / Solar Gold*), **Green Sky** (*Biology / Acid Green*), **Purple Sky** (*Social / Purple Haze*), and **Stealth Sky** (*Other / Stealth Black*). Hides duplicate canvas moon/stars and switches glass UI to crisp dark AMOLED white text automatically.
 - **Transparent Glass UI & Custom Wallpapers (v3.6):** See-through glassmorphic styling across cards, **Start Focus** button, mode tabs, subject pills, telemetry bars, bottom nav, sidebar, inputs, and modals — paired with 6 gradient presets, **custom gallery photo upload** (persisted offline via IndexedDB with auto-resizing, zero storage permissions needed), and live **Glass Opacity**, **Glass Blur**, and **Wallpaper Dim** sliders. Eco Battery Saver preserves RGBA transparency while skipping GPU blur.
 - **Background Live Timer & Notification Controls (v3.5):** Runs a low-overhead Android foreground service (`StudyTimerService`, `specialUse`) so your focus countdown keeps running even when you leave or close the app — with an ongoing notification showing live countdown, progress bar, blocked-app count, and **Pause/Resume**, **+5m**, and **Stop** actions (toggleable via Settings → *Background timer notification*).
@@ -19,7 +20,7 @@ Requires Android SDK (`platforms/android-34` and `build-tools/35.0.0`) and JDK (
 ```bash
 ./build-apk.sh
 ```
-Outputs signed `StudySpark-v3.7-debug.apk`.
+Outputs signed `StudySpark-v3.8-debug.apk`.
 
 ## Permissions
 - `android.permission.VIBRATE` — tactile haptics

@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '3.7.0';
+  const APP_VERSION = '3.8.0';
   const APP_ICON_URI = (document.getElementById('appFavicon') && document.getElementById('appFavicon').getAttribute('href')) || '';
 
   try {
@@ -450,10 +450,11 @@
         blockerEnabled: true,
         liveNotifEnabled: true,
         glassEnabled: true,
-        glassOpacity: 18,
-        glassBlur: 8,
+        glassOpacity: 0,
+        glassBlur: 0,
         wallpaperPreset: 'auto-car',
-        wallpaperDim: 22,
+        wallpaperDim: 10,
+        transparentResetV38: true,
         blueLight: 0,
         dailyReminderEnabled: false,
         dailyReminderTime: '19:00',
@@ -531,9 +532,17 @@
     m.settings.blockerEnabled = m.settings.blockerEnabled !== false;
     m.settings.liveNotifEnabled = m.settings.liveNotifEnabled !== false;
     m.settings.glassEnabled = m.settings.glassEnabled !== false;
-    m.settings.glassOpacity = Math.max(0, Math.min(100, Number(m.settings.glassOpacity ?? 18)));
-    m.settings.glassBlur = Math.max(0, Math.min(24, Number(m.settings.glassBlur ?? 8)));
-    m.settings.wallpaperDim = Math.max(0, Math.min(80, Number(m.settings.wallpaperDim ?? 22)));
+    if (!m.settings.transparentResetV38) {
+      m.settings.glassEnabled = true;
+      m.settings.glassOpacity = 0;
+      m.settings.glassBlur = 0;
+      m.settings.wallpaperDim = 10;
+      m.settings.transparentResetV38 = true;
+    } else {
+      m.settings.glassOpacity = Math.max(0, Math.min(100, Number(m.settings.glassOpacity ?? 0)));
+      m.settings.glassBlur = Math.max(0, Math.min(24, Number(m.settings.glassBlur ?? 0)));
+      m.settings.wallpaperDim = Math.max(0, Math.min(80, Number(m.settings.wallpaperDim ?? 10)));
+    }
     m.settings.wallpaperPreset = typeof m.settings.wallpaperPreset === 'string' ? m.settings.wallpaperPreset : 'auto-car';
     m.music = Object.assign({}, def.music, parsed.music || {});
     m.customMixes = Array.isArray(parsed.customMixes) ? parsed.customMixes : [];
@@ -2977,20 +2986,22 @@
   function applyWallpaperAndGlass() {
     const root = document.documentElement;
     const glassOn = state.settings.glassEnabled !== false;
-    const op = Math.max(0, Math.min(100, Number(state.settings.glassOpacity ?? 18)));
-    const blur = Math.max(0, Math.min(24, Number(state.settings.glassBlur ?? 8)));
-    const dim = Math.max(0, Math.min(80, Number(state.settings.wallpaperDim ?? 22)));
+    const op = Math.max(0, Math.min(100, Number(state.settings.glassOpacity ?? 0)));
+    const blur = Math.max(0, Math.min(24, Number(state.settings.glassBlur ?? 0)));
+    const dim = Math.max(0, Math.min(80, Number(state.settings.wallpaperDim ?? 10)));
     const preset = String(state.settings.wallpaperPreset || 'auto-car');
 
     document.body.classList.toggle('glass-ui', glassOn);
+    document.body.classList.toggle('glass-no-blur', blur <= 0);
     const t = op / 100;
-    root.style.setProperty('--glass-card-a', (0.04 + t * 0.90).toFixed(3));
-    root.style.setProperty('--glass-elev-a', (0.03 + t * 0.85).toFixed(3));
-    root.style.setProperty('--glass-btn-a', (0.03 + t * 0.78).toFixed(3));
-    root.style.setProperty('--glass-nav-a', (0.08 + t * 0.84).toFixed(3));
-    root.style.setProperty('--glass-primary-a', (0.14 + t * 0.72).toFixed(3));
-    root.style.setProperty('--glass-border-a', (0.16 + (1 - t) * 0.14).toFixed(3));
-    root.style.setProperty('--glass-border-strong-a', (0.28 + (1 - t) * 0.14).toFixed(3));
+    root.style.setProperty('--glass-card-a', (t * 0.92).toFixed(3));
+    root.style.setProperty('--glass-elev-a', (t * 0.86).toFixed(3));
+    root.style.setProperty('--glass-btn-a', (t * 0.78).toFixed(3));
+    root.style.setProperty('--glass-nav-a', (t * 0.90).toFixed(3));
+    root.style.setProperty('--glass-primary-a', (t * 0.82).toFixed(3));
+    root.style.setProperty('--glass-accent-fill-a', (t * 0.72).toFixed(3));
+    root.style.setProperty('--glass-border-a', (0.22 + (1 - t) * 0.06).toFixed(3));
+    root.style.setProperty('--glass-border-strong-a', (0.42 + (1 - t) * 0.08).toFixed(3));
     root.style.setProperty('--glass-blur', blur + 'px');
     root.style.setProperty('--wp-dim-a', (dim / 100).toFixed(2));
 
@@ -3274,7 +3285,7 @@
   function escapeHtml(str) { return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function updateNetworkIndicator() {
     document.getElementById('netDot').classList.toggle('offline', navigator.onLine === false);
-    document.getElementById('netStatusLabel').textContent = nativeBridge.isNative() ? 'v3.7 • Offline APK' : (navigator.onLine === false ? 'Offline Mode • Ready' : 'v3.7 • 100% Offline');
+    document.getElementById('netStatusLabel').textContent = nativeBridge.isNative() ? 'v3.8 • Offline APK' : (navigator.onLine === false ? 'Offline Mode • Ready' : 'v3.8 • 100% Offline');
   }
 
   /* ---------- DISTRACTION APP BLOCKER (v3.5) ---------- */

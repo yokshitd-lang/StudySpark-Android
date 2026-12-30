@@ -410,7 +410,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "3.7.0";
+            return "3.8.0";
         }
 
         @JavascriptInterface

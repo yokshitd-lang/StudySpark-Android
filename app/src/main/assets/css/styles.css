@@ -2953,7 +2953,11 @@ html[data-theme="daylight"] body.has-wallpaper .card-title {
   text-shadow: 0 1px 8px rgba(255, 255, 255, 0.45);
 }
 
-/* ---------- FULL-APP TRANSPARENT GLASS SURFACES ---------- */
+/* ---------- FULL-APP CRYSTAL TRANSPARENT SURFACES (v3.8) ---------- */
+:root {
+  --glass-accent-fill-a: 0;
+}
+
 body.glass-ui .card,
 body.glass-ui .kpi-card,
 body.glass-ui .modal-card,
@@ -2962,10 +2966,10 @@ body.glass-ui .desktop-sidebar {
   border-color: rgba(var(--glass-edge-rgb), var(--glass-border-a)) !important;
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+  box-shadow: none !important;
 }
 body.glass-ui .license-card {
-  background: linear-gradient(145deg, rgba(var(--glass-rgb), calc(var(--glass-card-a) + 0.10)), rgba(var(--glass-rgb), var(--glass-elev-a))) !important;
+  background: rgba(var(--glass-rgb), var(--glass-card-a)) !important;
   border-color: var(--accent) !important;
 }
 
@@ -2974,8 +2978,17 @@ body.glass-ui .bottom-nav {
   border-color: rgba(var(--glass-edge-rgb), var(--glass-border-a)) !important;
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
+  box-shadow: none !important;
 }
 
+/* Transparent backdrop scrim only on modals so modal text stays legible over page behind */
+body.glass-ui .modal-backdrop {
+  background: rgba(4, 5, 10, 0.72) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Every inner container, card, panel, strip, and list item */
 body.glass-ui .mode-tabs,
 body.glass-ui .custom-time-bar,
 body.glass-ui .focus-meta-strip,
@@ -2986,24 +2999,106 @@ body.glass-ui .study-subtabs,
 body.glass-ui .sidebar-footer,
 body.glass-ui .eq-grid,
 body.glass-ui .task-item,
+body.glass-ui .task-item.active-focus,
 body.glass-ui .playlist-card,
+body.glass-ui .playlist-card.active,
+body.glass-ui .playlist-icon,
 body.glass-ui .exam-item,
+body.glass-ui .exam-days,
+body.glass-ui .exam-days.urgency-high,
+body.glass-ui .exam-days.urgency-med,
+body.glass-ui .exam-days.urgency-low,
 body.glass-ui .badge-card,
+body.glass-ui .badge-card.unlocked,
 body.glass-ui .license-stat,
 body.glass-ui .blocker-perm-card,
+body.glass-ui .blocker-perm-card.granted,
 body.glass-ui .blocker-app-item,
+body.glass-ui .blocker-app-item.blocked,
 body.glass-ui .local-track-item,
+body.glass-ui .local-track-item.active,
 body.glass-ui .quiz-q-box,
 body.glass-ui .flashcard,
 body.glass-ui .telemetry-cell,
 body.glass-ui .visualizer-box,
 body.glass-ui .viz-mode-pills,
 body.glass-ui .now-playing-card,
-body.glass-ui .goal-bar-bg {
-  background: rgba(var(--glass-rgb), var(--glass-elev-a));
-  border-color: rgba(var(--glass-edge-rgb), var(--glass-border-a));
+body.glass-ui .goal-bar-bg,
+body.glass-ui .active-task-banner,
+body.glass-ui .breathing-card,
+body.glass-ui .showroom-stage,
+body.glass-ui #leaveSummaryBox,
+body.glass-ui .np-art,
+body.glass-ui .heat-cell:not(.heat-1):not(.heat-2):not(.heat-3):not(.heat-4) {
+  background: rgba(var(--glass-rgb), var(--glass-elev-a)) !important;
+  border-color: rgba(var(--glass-edge-rgb), var(--glass-border-a)) !important;
+  box-shadow: none !important;
 }
 
+/* Every button, pill, chip, tab, input, and select — crystal clear by default */
+body.glass-ui .btn,
+body.glass-ui .btn-soft,
+body.glass-ui .btn-danger,
+body.glass-ui .btn-nitro,
+body.glass-ui .icon-btn,
+body.glass-ui .icon-btn.active,
+body.glass-ui .pill-stat,
+body.glass-ui .pill-stat.streak,
+body.glass-ui .mode-tab,
+body.glass-ui .subject-chip,
+body.glass-ui .subject-chip.active,
+body.glass-ui .mood-chip,
+body.glass-ui .mood-chip.active,
+body.glass-ui .shield-pill,
+body.glass-ui .shield-pill.on,
+body.glass-ui .shield-pill.warn,
+body.glass-ui .shield-pill.blocker-on,
+body.glass-ui .phase-badge,
+body.glass-ui .phase-badge.break,
+body.glass-ui .theme-btn,
+body.glass-ui .theme-btn.active,
+body.glass-ui .circuit-tag,
+body.glass-ui .speed-chip,
+body.glass-ui .blocker-preset-chip,
+body.glass-ui .blocker-preset-chip.active,
+body.glass-ui .blocker-stat-pill,
+body.glass-ui .input,
+body.glass-ui .select,
+body.glass-ui .custom-num,
+body.glass-ui .star-btn,
+body.glass-ui .star-btn.active,
+body.glass-ui .filter-pill,
+body.glass-ui .filter-pill.active,
+body.glass-ui .preset-chip,
+body.glass-ui .preset-chip.active,
+body.glass-ui .glance-chip,
+body.glass-ui .wp-preset-btn,
+body.glass-ui .wp-preset-btn.active,
+body.glass-ui .sidebar-kbd,
+body.glass-ui .np-pill,
+body.glass-ui .priority-pill,
+body.glass-ui .priority-pill.high,
+body.glass-ui .priority-pill.med,
+body.glass-ui .priority-pill.low,
+body.glass-ui .sm2-btn,
+body.glass-ui .sm2-btn.again,
+body.glass-ui .sm2-btn.hard,
+body.glass-ui .sm2-btn.good,
+body.glass-ui .sm2-btn.easy,
+body.glass-ui .quiz-opt-btn,
+body.glass-ui .quiz-opt-btn.correct,
+body.glass-ui .quiz-opt-btn.wrong,
+body.glass-ui .study-subtab,
+body.glass-ui .study-subtab.active,
+body.glass-ui .nav-badge,
+body.glass-ui .nav-btn,
+body.glass-ui .nav-btn.active,
+body.glass-ui #newSubjectColor {
+  background: rgba(var(--glass-rgb), var(--glass-btn-a)) !important;
+  box-shadow: none !important;
+}
+
+/* Clean hairline borders on inactive interactive elements */
 body.glass-ui .btn-soft,
 body.glass-ui .icon-btn,
 body.glass-ui .pill-stat:not(.streak),
@@ -3022,52 +3117,126 @@ body.glass-ui .glance-chip,
 body.glass-ui .wp-preset-btn:not(.active),
 body.glass-ui .sidebar-kbd,
 body.glass-ui .np-pill {
-  background: rgba(var(--glass-rgb), var(--glass-btn-a));
-  border-color: rgba(var(--glass-edge-rgb), var(--glass-border-a));
+  border-color: rgba(var(--glass-edge-rgb), var(--glass-border-a)) !important;
 }
-body.glass-ui .btn-soft:hover,
-body.glass-ui .icon-btn:hover,
-body.glass-ui .wp-preset-btn:hover {
-  background: rgba(var(--glass-rgb), calc(var(--glass-btn-a) + 0.14));
-  border-color: rgba(var(--glass-edge-rgb), var(--glass-border-strong-a));
+
+/* Active accent buttons & chips: transparent interior + crisp glowing colored border! */
+body.glass-ui .mode-tab.active,
+body.glass-ui .viz-pill.active,
+body.glass-ui .subject-chip.active,
+body.glass-ui .mood-chip.active,
+body.glass-ui .icon-btn.active,
+body.glass-ui .theme-btn.active,
+body.glass-ui .wp-preset-btn.active,
+body.glass-ui .playlist-card.active,
+body.glass-ui .task-item.active-focus,
+body.glass-ui .local-track-item.active,
+body.glass-ui .filter-pill.active,
+body.glass-ui .preset-chip.active,
+body.glass-ui .study-subtab.active,
+body.glass-ui .nav-btn.active,
+body.glass-ui .phase-badge:not(.break),
+body.glass-ui .nav-badge,
+body.glass-ui .active-task-banner {
+  background: color-mix(in srgb, var(--accent) calc(var(--glass-accent-fill-a) * 100%), transparent) !important;
+  border: 1.5px solid var(--accent) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+body.glass-ui .nav-btn {
+  border: 1px solid transparent;
+}
+body.glass-ui .nav-btn.active {
+  color: var(--accent) !important;
+}
+body.glass-ui .mode-tab,
+body.glass-ui .viz-pill {
+  border: 1px solid transparent;
+}
+body.glass-ui .mode-tab.active,
+body.glass-ui .viz-pill.active {
+  color: var(--text) !important;
 }
 
 body.glass-ui .btn-primary {
   background: rgba(var(--glass-primary-rgb), var(--glass-primary-a)) !important;
   color: var(--glass-primary-text) !important;
-  border: 1px solid rgba(var(--glass-edge-rgb), var(--glass-border-strong-a)) !important;
+  border: 1.5px solid rgba(var(--glass-edge-rgb), var(--glass-border-strong-a)) !important;
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
+  box-shadow: none !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
 }
-body.glass-ui .mode-tab.active,
-body.glass-ui .viz-pill.active {
-  background: color-mix(in srgb, var(--accent) 72%, transparent);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-}
-body.glass-ui .switch:not(.on) {
-  background: rgba(var(--glass-rgb), var(--glass-btn-a));
-  border-color: rgba(var(--glass-edge-rgb), var(--glass-border-strong-a));
-}
-body.glass-ui .toast {
-  background: rgba(var(--glass-rgb), calc(var(--glass-card-a) + 0.34));
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-}
-body.glass-ui .btn-nitro {
-  background: rgba(6, 182, 212, 0.16);
-}
-body.glass-ui .nav-btn.active {
-  background: rgba(var(--glass-rgb), calc(var(--glass-btn-a) + 0.08));
-  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
-}
-body.glass-ui .brand-mark {
-  background: rgba(255, 255, 255, 0.85);
+body.glass-ui .btn-soft:hover,
+body.glass-ui .icon-btn:hover,
+body.glass-ui .wp-preset-btn:hover,
+body.glass-ui .btn-primary:hover {
+  background: rgba(var(--glass-edge-rgb), 0.10) !important;
+  border-color: rgba(var(--glass-edge-rgb), var(--glass-border-strong-a)) !important;
 }
 
-/* Eco Battery Saver keeps full RGBA transparency, skips costly GPU blur */
+body.glass-ui .switch {
+  background: rgba(var(--glass-rgb), var(--glass-btn-a)) !important;
+  border: 1.5px solid rgba(var(--glass-edge-rgb), var(--glass-border-strong-a)) !important;
+}
+body.glass-ui .switch.on {
+  background: color-mix(in srgb, var(--accent) calc(var(--glass-accent-fill-a) * 100%), transparent) !important;
+  border: 1.5px solid var(--accent) !important;
+}
+body.glass-ui .switch.on::after {
+  background: var(--accent);
+}
+body.glass-ui .pill-stat.streak,
+body.glass-ui .badge-card.unlocked,
+body.glass-ui .star-btn.active {
+  border: 1.5px solid var(--gold) !important;
+  color: var(--gold) !important;
+}
+body.glass-ui .shield-pill.on,
+body.glass-ui .phase-badge.break,
+body.glass-ui .blocker-perm-card.granted,
+body.glass-ui .breathing-card,
+body.glass-ui .quiz-opt-btn.correct {
+  border: 1.5px solid var(--green) !important;
+  color: var(--green) !important;
+}
+body.glass-ui .shield-pill.warn,
+body.glass-ui .shield-pill.blocker-on,
+body.glass-ui .btn-danger,
+body.glass-ui .blocker-preset-chip.active,
+body.glass-ui .blocker-app-item.blocked,
+body.glass-ui .blocker-stat-pill,
+body.glass-ui .quiz-opt-btn.wrong {
+  border: 1.5px solid #ef4444 !important;
+  color: #f87171 !important;
+}
+body.glass-ui .btn-nitro {
+  border: 1.5px solid rgba(34, 211, 238, 0.72) !important;
+}
+body.glass-ui .speed-chip {
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+}
+body.glass-ui .toast {
+  background: rgba(var(--glass-rgb), calc(var(--glass-card-a) + 0.18)) !important;
+  border-color: var(--accent) !important;
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  box-shadow: none !important;
+}
+body.glass-ui .brand-mark {
+  background: transparent !important;
+  border: 1px solid rgba(var(--glass-edge-rgb), var(--glass-border-a)) !important;
+  box-shadow: none !important;
+}
+
+/* Skip GPU backdrop-filter completely when blur is 0px OR Eco Battery Saver is ON */
+body.glass-no-blur .card,
+body.glass-no-blur .kpi-card,
+body.glass-no-blur .modal-card,
+body.glass-no-blur .desktop-sidebar,
+body.glass-no-blur .bottom-nav,
+body.glass-no-blur .btn-primary,
+body.glass-no-blur .toast,
 body.eco-mode.glass-ui .card,
 body.eco-mode.glass-ui .kpi-card,
 body.eco-mode.glass-ui .modal-card,
@@ -3104,13 +3273,12 @@ body.eco-mode.glass-ui .toast {
 .wp-preset-btn:active { transform: scale(0.96); }
 .wp-preset-btn.active {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-soft);
 }
 .wp-swatch {
   width: 100%;
   height: 44px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 .wp-actions-row {
   display: flex;
@@ -3125,7 +3293,7 @@ body.eco-mode.glass-ui .toast {
   margin-left: auto;
 }
 
-/* ---------- STUDYSPARK v3.7 CAR-MATCHED STARRY NIGHT SKY WALLPAPERS ---------- */
+/* ---------- STUDYSPARK v3.8 CAR-MATCHED STARRY NIGHT SKY WALLPAPERS ---------- */
 .wallpaper-layer {
   background-color: #050506;
   transition: background-image 0.45s ease;
@@ -3135,61 +3303,62 @@ body.eco-mode.glass-ui .toast {
   background-position: center bottom;
 }
 
-/* Ensure crisp dark AMOLED glass & white text whenever a starry night sky photo is active,
-   even if the user currently has Minimal Light or Daylight selected */
+/* Ensure razor-sharp white text & pure transparent outlines over starry night skies */
 body.has-photo-sky {
-  color: #f4f6fb;
-  --text: #f4f6fb;
-  --text-muted: #c2c8d8;
-  --text-dim: #8b93a8;
-  --border: rgba(255, 255, 255, 0.14);
-  --border-strong: rgba(255, 255, 255, 0.24);
-  --glass-rgb: 9, 11, 18;
+  color: #f8fafc;
+  --text: #f8fafc;
+  --text-muted: #d6dce8;
+  --text-dim: #a1abc2;
+  --border: rgba(255, 255, 255, 0.20);
+  --border-strong: rgba(255, 255, 255, 0.36);
+  --glass-rgb: 8, 10, 16;
   --glass-edge-rgb: 255, 255, 255;
   --glass-primary-rgb: 255, 255, 255;
   --glass-primary-text: #ffffff;
   --wp-dim-rgb: 4, 5, 10;
 }
 body.has-photo-sky .sky-backdrop {
-  opacity: 0.04 !important;
+  opacity: 0 !important;
 }
 body.has-photo-sky .sky-canvas {
   display: none !important;
 }
 body.has-photo-sky .dial-track {
-  stroke: rgba(255, 255, 255, 0.22);
+  stroke: rgba(255, 255, 255, 0.24);
 }
 body.has-photo-sky .dial-tick {
-  stroke: rgba(255, 255, 255, 0.28);
+  stroke: rgba(255, 255, 255, 0.36);
 }
 body.has-photo-sky .dial-tick.major {
-  stroke: rgba(255, 255, 255, 0.62);
+  stroke: rgba(255, 255, 255, 0.72);
 }
 body.has-photo-sky .time-readout,
 body.has-photo-sky .brand-title,
+body.has-photo-sky .brand-sub,
 body.has-photo-sky .card-title,
 body.has-photo-sky .active-task-label,
-body.has-photo-sky .phase-badge {
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55) !important;
-}
-body.has-photo-sky .phase-badge:not(.break) {
-  background: color-mix(in srgb, var(--accent) 26%, rgba(0, 0, 0, 0.35));
-  color: #ffffff;
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-}
-body.has-photo-sky .subject-chip.active {
-  background: color-mix(in srgb, var(--accent) 28%, rgba(0, 0, 0, 0.28));
-  color: #ffffff;
-  border-color: var(--accent);
+body.has-photo-sky .phase-badge,
+body.has-photo-sky .btn,
+body.has-photo-sky .mode-tab,
+body.has-photo-sky .subject-chip,
+body.has-photo-sky .shield-pill,
+body.has-photo-sky .p911-badge,
+body.has-photo-sky .nav-btn,
+body.has-photo-sky .pill-stat,
+body.has-photo-sky .muted {
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.78), 0 0 2px rgba(0, 0, 0, 0.85) !important;
 }
 body.has-photo-sky .pill-stat.streak {
-  background: rgba(245, 185, 83, 0.18);
-  color: #fde68a;
-  border-color: rgba(245, 185, 83, 0.38);
+  color: #fde68a !important;
+  border-color: rgba(245, 185, 83, 0.65) !important;
 }
 body.has-photo-sky .btn-nitro {
-  color: #67e8f9;
-  border-color: rgba(34, 211, 238, 0.45);
+  color: #67e8f9 !important;
+  border-color: rgba(34, 211, 238, 0.65) !important;
+}
+body.has-photo-sky .nav-badge {
+  color: #ffffff !important;
+  border-color: var(--accent) !important;
 }
 .wp-swatch-photo {
   background-size: cover;
@@ -3207,6 +3376,7 @@ body.has-photo-sky .btn-nitro {
   color: #fff;
   font-size: 0.95rem;
 }
+
 
 
 

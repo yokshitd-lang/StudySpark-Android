@@ -7,7 +7,7 @@ BUILD_TOOLS="$SDK_DIR/build-tools/35.0.0"
 ANDROID_JAR="$SDK_DIR/platforms/android-34/android.jar"
 
 BUILD_DIR="$PROJECT_DIR/build-offline"
-OUT_APK="$PROJECT_DIR/StudySpark-v3.7-debug.apk"
+OUT_APK="$PROJECT_DIR/StudySpark-v3.8-debug.apk"
 KEYSTORE="$BUILD_DIR/debug.keystore"
 
 if [ ! -f "$ANDROID_JAR" ]; then
