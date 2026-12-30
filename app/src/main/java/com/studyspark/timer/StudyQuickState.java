@@ -94,6 +94,55 @@ public class StudyQuickState {
                 .putBoolean(KEY_FROM_QS, true)
                 .apply();
         StudyReminderReceiver.cancelAlarm(ctx, StudyReminderReceiver.REQ_TIMER);
+        StudyTimerService.syncService(ctx, true);
+        if (notifyJs) broadcastSync(ctx);
+        requestTileRefresh(ctx);
+    }
+
+    public static void addMinutes(Context ctx, int deltaMin, boolean notifyJs) {
+        addMinutes(ctx, deltaMin, notifyJs, true);
+    }
+
+    public static void addMinutes(Context ctx, int deltaMin, boolean notifyJs, boolean syncSvc) {
+        SharedPreferences p = prefs(ctx);
+        String mode = p.getString(KEY_MODE, "pomodoro");
+        if ("flow".equals(mode)) return;
+        String phase = p.getString(KEY_PHASE, "focus");
+        boolean running = p.getBoolean(KEY_RUNNING, false);
+        int deltaSec = deltaMin * 60;
+        int curRem = getRemainingSec(ctx);
+        int nextRem = Math.max(60, Math.min(240 * 60, curRem + deltaSec));
+        int applied = nextRem - curRem;
+        int curTotal = Math.max(60, p.getInt(KEY_TOTAL_SEC, getTargetMinutes(ctx) * 60));
+        int nextTotal = Math.max(nextRem, curTotal + applied);
+        long now = System.currentTimeMillis();
+        long endMs = running ? now + (nextRem * 1000L) : 0L;
+        long nextSeq = p.getLong(KEY_SEQ, 0L) + 1L;
+
+        SharedPreferences.Editor ed = p.edit()
+                .putInt(KEY_REMAINING_SEC, nextRem)
+                .putInt(KEY_TOTAL_SEC, nextTotal)
+                .putLong(KEY_END_AT_MS, endMs)
+                .putLong(KEY_SEQ, nextSeq)
+                .putBoolean(KEY_FROM_QS, true);
+        if ("focus".equals(phase)) {
+            ed.putInt(KEY_TARGET_MIN, Math.max(1, Math.min(120, Math.round(nextTotal / 60f))));
+        }
+        ed.apply();
+
+        if (running && nextRem > 1) {
+            StudyReminderReceiver.scheduleAlarm(
+                    ctx,
+                    StudyReminderReceiver.REQ_TIMER,
+                    endMs,
+                    "timer",
+                    "focus".equals(phase) ? "Lap Complete!" : "Pit Stop Over!",
+                    "focus".equals(phase) ? "Great focus run — open StudySpark to log your session." : "Time to get back on track!",
+                    0,
+                    0
+            );
+        }
+        if (syncSvc) StudyTimerService.syncService(ctx, true);
         if (notifyJs) broadcastSync(ctx);
         requestTileRefresh(ctx);
     }
@@ -135,6 +184,10 @@ public class StudyQuickState {
     }
 
     public static void startOrResume(Context ctx, boolean fromQs) {
+        startOrResume(ctx, fromQs, true);
+    }
+
+    public static void startOrResume(Context ctx, boolean fromQs, boolean syncSvc) {
         SharedPreferences p = prefs(ctx);
         String mode = p.getString(KEY_MODE, "pomodoro");
         String phase = p.getString(KEY_PHASE, "focus");
@@ -176,11 +229,16 @@ public class StudyQuickState {
             );
         }
         pulseHaptic(ctx, true);
+        if (syncSvc) StudyTimerService.syncService(ctx, true);
         if (fromQs) broadcastSync(ctx);
         requestTileRefresh(ctx);
     }
 
     public static void pause(Context ctx, boolean fromQs) {
+        pause(ctx, fromQs, true);
+    }
+
+    public static void pause(Context ctx, boolean fromQs, boolean syncSvc) {
         SharedPreferences p = prefs(ctx);
         int rem = getRemainingSec(ctx);
         long nextSeq = p.getLong(KEY_SEQ, 0L) + 1L;
@@ -193,6 +251,7 @@ public class StudyQuickState {
                 .apply();
         StudyReminderReceiver.cancelAlarm(ctx, StudyReminderReceiver.REQ_TIMER);
         pulseHaptic(ctx, false);
+        if (syncSvc) StudyTimerService.syncService(ctx, true);
         if (fromQs) broadcastSync(ctx);
         requestTileRefresh(ctx);
     }
@@ -205,7 +264,7 @@ public class StudyQuickState {
         int safeRem = Math.max(0, remainingSec);
         String safePhase = (phase == null || phase.isEmpty()) ? "focus" : phase;
         String safeMode = (mode == null || mode.isEmpty()) ? "pomodoro" : mode;
-        int targetMin = Math.max(5, Math.min(120, Math.round(safeTotal / 60f)));
+        int targetMin = Math.max(1, Math.min(120, Math.round(safeTotal / 60f)));
         long endMs = (running && !"flow".equals(safeMode)) ? now + (safeRem * 1000L) : 0L;
         long startMs = "flow".equals(safeMode) ? now - (safeRem * 1000L) : now;
 
@@ -223,6 +282,7 @@ public class StudyQuickState {
                 .putLong(KEY_END_AT_MS, endMs)
                 .putBoolean(KEY_FROM_QS, false)
                 .apply();
+        StudyTimerService.syncService(ctx, false);
         requestTileRefresh(ctx);
     }
 

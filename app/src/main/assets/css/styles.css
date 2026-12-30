@@ -2601,3 +2601,174 @@ body.eco-mode .view,
 body.eco-mode .study-panel {
   animation: none !important;
 }
+
+/* ---------- STUDYSPARK v3.5 APP BLOCKER & LIVE NOTIFICATION ---------- */
+.blocker-pill-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.shield-pill.blocker-on {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.55);
+  color: #ef4444;
+}
+
+.blocker-modal-card {
+  width: min(460px, 100%);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.blocker-scroll-body {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 2px;
+}
+
+.blocker-perm-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.blocker-perm-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+
+.blocker-perm-card.granted {
+  border-color: rgba(22, 163, 74, 0.45);
+  background: var(--green-soft);
+}
+
+.blocker-perm-card .perm-sub {
+  font-size: 0.69rem;
+  color: var(--text-muted);
+}
+
+.blocker-perm-card .btn,
+#openAppBlockerSettingsBtn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.blocker-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.blocker-preset-chip {
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.blocker-preset-chip.active {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+}
+
+.blocker-apps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.blocker-app-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 0.8rem;
+  text-align: left;
+  width: 100%;
+  color: var(--text);
+}
+
+.blocker-app-item.blocked {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.blocker-app-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.blocker-app-name {
+  font-weight: 700;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blocker-app-pkg {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blocker-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.blocker-app-item.blocked .blocker-check {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #fff;
+}
+
+.blocker-stat-pill {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+

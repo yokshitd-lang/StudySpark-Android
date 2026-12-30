@@ -276,6 +276,7 @@ public class MainActivity extends Activity {
                 webView.pauseTimers();
             }
         }
+        StudyTimerService.syncService(this, false);
     }
 
     @Override
@@ -399,7 +400,42 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "3.4.0";
+            return "3.5.0";
+        }
+
+        @JavascriptInterface
+        public String getAppBlockerStatusJson() {
+            return AppBlockerManager.getStatusJson(getApplicationContext());
+        }
+
+        @JavascriptInterface
+        public String getInstalledAppsJson() {
+            return AppBlockerManager.getInstalledAppsJson(getApplicationContext());
+        }
+
+        @JavascriptInterface
+        public void setBlockedPackagesCsv(final String csv) {
+            runOnUiThread(() -> AppBlockerManager.setBlockedPackagesFromCsv(getApplicationContext(), csv));
+        }
+
+        @JavascriptInterface
+        public void setBlockerEnabled(final boolean enabled) {
+            runOnUiThread(() -> AppBlockerManager.setBlockerEnabled(getApplicationContext(), enabled));
+        }
+
+        @JavascriptInterface
+        public void setLiveNotifEnabled(final boolean enabled) {
+            runOnUiThread(() -> AppBlockerManager.setLiveNotifEnabled(getApplicationContext(), enabled));
+        }
+
+        @JavascriptInterface
+        public void openUsageAccessSettings() {
+            runOnUiThread(() -> AppBlockerManager.openUsageAccessSettings(MainActivity.this));
+        }
+
+        @JavascriptInterface
+        public void openOverlaySettings() {
+            runOnUiThread(() -> AppBlockerManager.openOverlaySettings(MainActivity.this));
         }
 
         @JavascriptInterface

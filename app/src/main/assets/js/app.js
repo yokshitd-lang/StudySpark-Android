@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '3.4.0';
+  const APP_VERSION = '3.5.0';
   const APP_ICON_URI = (document.getElementById('appFavicon') && document.getElementById('appFavicon').getAttribute('href')) || '';
 
   try {
@@ -196,6 +196,62 @@
           window.AndroidBridge.setAudioPlaying(!!playing);
         }
       } catch (e) {}
+    },
+    getAppBlockerStatus() {
+      try {
+        if (hasNative() && typeof window.AndroidBridge.getAppBlockerStatusJson === 'function') {
+          return JSON.parse(window.AndroidBridge.getAppBlockerStatusJson());
+        }
+      } catch (e) {}
+      return null;
+    },
+    getInstalledApps() {
+      try {
+        if (hasNative() && typeof window.AndroidBridge.getInstalledAppsJson === 'function') {
+          const arr = JSON.parse(window.AndroidBridge.getInstalledAppsJson());
+          return Array.isArray(arr) ? arr : [];
+        }
+      } catch (e) {}
+      return null;
+    },
+    setBlockedPackages(pkgs) {
+      try {
+        if (hasNative() && typeof window.AndroidBridge.setBlockedPackagesCsv === 'function') {
+          window.AndroidBridge.setBlockedPackagesCsv(Array.isArray(pkgs) ? pkgs.join(',') : '');
+        }
+      } catch (e) {}
+    },
+    setBlockerEnabled(enabled) {
+      try {
+        if (hasNative() && typeof window.AndroidBridge.setBlockerEnabled === 'function') {
+          window.AndroidBridge.setBlockerEnabled(!!enabled);
+        }
+      } catch (e) {}
+    },
+    setLiveNotifEnabled(enabled) {
+      try {
+        if (hasNative() && typeof window.AndroidBridge.setLiveNotifEnabled === 'function') {
+          window.AndroidBridge.setLiveNotifEnabled(!!enabled);
+        }
+      } catch (e) {}
+    },
+    openUsageAccessSettings() {
+      try {
+        if (hasNative() && typeof window.AndroidBridge.openUsageAccessSettings === 'function') {
+          window.AndroidBridge.openUsageAccessSettings();
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    },
+    openOverlaySettings() {
+      try {
+        if (hasNative() && typeof window.AndroidBridge.openOverlaySettings === 'function') {
+          window.AndroidBridge.openOverlaySettings();
+          return true;
+        }
+      } catch (e) {}
+      return false;
     }
   };
 
@@ -390,6 +446,9 @@
         batterySaver: 'auto',
         haptics: true,
         strictMode: false,
+        blockedApps: [],
+        blockerEnabled: true,
+        liveNotifEnabled: true,
         blueLight: 0,
         dailyReminderEnabled: false,
         dailyReminderTime: '19:00',
@@ -463,6 +522,9 @@
     if (!parsed || typeof parsed !== 'object') return def;
     const m = Object.assign({}, def, parsed);
     m.settings = Object.assign({}, def.settings, parsed.settings || {});
+    m.settings.blockedApps = Array.isArray(m.settings.blockedApps) ? m.settings.blockedApps.filter(Boolean) : [];
+    m.settings.blockerEnabled = m.settings.blockerEnabled !== false;
+    m.settings.liveNotifEnabled = m.settings.liveNotifEnabled !== false;
     m.music = Object.assign({}, def.music, parsed.music || {});
     m.customMixes = Array.isArray(parsed.customMixes) ? parsed.customMixes : [];
     m.notes = Object.assign({}, def.notes, parsed.notes || {});
@@ -2144,6 +2206,7 @@
       sBtn.className = 'shield-pill' + (on ? (sessionDistractions > 0 ? ' warn' : ' on') : '');
       sLbl.textContent = on ? (sessionDistractions > 0 ? `Shield: ${sessionDistractions} drift` : 'Shield: Clean') : 'Shield: Off';
     }
+    updateAppBlockerPillUI();
 
     document.querySelectorAll('.mood-chip').forEach(c => c.classList.toggle('active', c.dataset.mood === selectedMood));
 
@@ -2859,6 +2922,14 @@
     refreshVizColors();
     applyBatterySaverMode();
     syncSw('hapticsSwitch', state.settings.haptics !== false);
+    syncSw('liveNotifSwitch', state.settings.liveNotifEnabled !== false);
+    const lnLbl = document.getElementById('liveNotifStatusLabel');
+    if (lnLbl) {
+      lnLbl.textContent = state.settings.liveNotifEnabled !== false
+        ? (nativeBridge.isNative() && !nativeBridge.hasNotifPermission() ? 'Allow Notifications permission to show live controls' : 'Active countdown & Pause/+5m/Stop controls in shade')
+        : 'Disabled (timer still tracks locally)';
+    }
+    updateAppBlockerPillUI();
     syncSw('dailyRemSwitch', !!state.settings.dailyReminderEnabled);
     syncSw('duckBreakSwitch', state.music.duckOnBreak !== false);
     syncSw('autoNextTrackSwitch', !!state.music.autoRotate);
@@ -2915,7 +2986,7 @@
       if (!parsed || typeof parsed !== 'object') { showToast('Invalid backup file'); return false; }
       state = normalizeState(parsed); saveState(false);
       updateSmartKeepScreenOn();
-      nativeBridge.syncDailyReminder(); renderAll();
+      nativeBridge.syncDailyReminder(); syncBlockerToNative(); renderAll();
       showToast(`Restored ${state.sessions.length} sessions & ${state.tasks.length} tasks!`);
       return true;
     } catch (e) { showToast('Could not parse backup JSON'); return false; }
@@ -3000,7 +3071,155 @@
   function escapeHtml(str) { return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function updateNetworkIndicator() {
     document.getElementById('netDot').classList.toggle('offline', navigator.onLine === false);
-    document.getElementById('netStatusLabel').textContent = nativeBridge.isNative() ? 'v3.4 • Offline APK' : (navigator.onLine === false ? 'Offline Mode • Ready' : 'v3.4 • 100% Offline');
+    document.getElementById('netStatusLabel').textContent = nativeBridge.isNative() ? 'v3.5 • Offline APK' : (navigator.onLine === false ? 'Offline Mode • Ready' : 'v3.5 • 100% Offline');
+  }
+
+  /* ---------- DISTRACTION APP BLOCKER (v3.5) ---------- */
+  const POPULAR_DISTRACTION_APPS = [
+    { pkg: 'com.instagram.android', name: 'Instagram' },
+    { pkg: 'com.google.android.youtube', name: 'YouTube' },
+    { pkg: 'com.zhiliaoapp.musically', name: 'TikTok' },
+    { pkg: 'com.reddit.frontpage', name: 'Reddit' },
+    { pkg: 'com.snapchat.android', name: 'Snapchat' },
+    { pkg: 'com.twitter.android', name: 'X / Twitter' },
+    { pkg: 'com.whatsapp', name: 'WhatsApp' },
+    { pkg: 'com.discord', name: 'Discord' }
+  ];
+  let blockerCachedApps = null;
+  let blockerSearchQuery = '';
+  let blockerStatusCache = { enabled: true, liveNotif: true, usageAccess: false, overlayAccess: false, blocksToday: 0 };
+
+  function syncBlockerToNative() {
+    const pkgs = Array.isArray(state.settings.blockedApps) ? state.settings.blockedApps : [];
+    nativeBridge.setBlockerEnabled(state.settings.blockerEnabled !== false);
+    nativeBridge.setLiveNotifEnabled(state.settings.liveNotifEnabled !== false);
+    nativeBridge.setBlockedPackages(pkgs);
+    refreshBlockerStatus();
+  }
+
+  function refreshBlockerStatus() {
+    const st = nativeBridge.getAppBlockerStatus();
+    if (st) {
+      blockerStatusCache = st;
+    }
+    updateAppBlockerPillUI();
+    if (document.getElementById('appBlockerModal')?.classList.contains('open')) {
+      renderAppBlockerModal();
+    }
+  }
+
+  function updateAppBlockerPillUI() {
+    const pkgs = Array.isArray(state.settings.blockedApps) ? state.settings.blockedApps : [];
+    const on = state.settings.blockerEnabled !== false && pkgs.length > 0;
+    const btn = document.getElementById('appBlockerBtn');
+    const lbl = document.getElementById('appBlockerLabel');
+    if (btn && lbl) {
+      btn.className = 'shield-pill' + (on ? ' blocker-on' : '');
+      lbl.textContent = on ? `Blocker: ${pkgs.length} app${pkgs.length === 1 ? '' : 's'}` : 'Blocker: Off';
+    }
+    const setLbl = document.getElementById('blockerStatusLabel');
+    if (setLbl) {
+      if (!pkgs.length) setLbl.textContent = '0 apps selected • Tap to block distractions';
+      else if (state.settings.blockerEnabled === false) setLbl.textContent = `Paused (${pkgs.length} saved)`;
+      else {
+        const missing = nativeBridge.isNative() && !blockerStatusCache.usageAccess;
+        setLbl.textContent = missing
+          ? `${pkgs.length} app${pkgs.length === 1 ? '' : 's'} • Grant Usage Access`
+          : `Active • ${pkgs.length} app${pkgs.length === 1 ? '' : 's'} locked while focusing`;
+      }
+    }
+  }
+
+  function toggleBlockedPkg(pkg) {
+    if (!pkg) return;
+    if (!Array.isArray(state.settings.blockedApps)) state.settings.blockedApps = [];
+    const idx = state.settings.blockedApps.indexOf(pkg);
+    if (idx >= 0) state.settings.blockedApps.splice(idx, 1);
+    else state.settings.blockedApps.push(pkg);
+    nativeBridge.haptic('light');
+    saveState(false);
+    nativeBridge.setBlockedPackages(state.settings.blockedApps);
+    updateAppBlockerPillUI();
+    renderAppBlockerModal();
+  }
+
+  function getDisplayAppsList() {
+    if (!blockerCachedApps) {
+      const nativeApps = nativeBridge.getInstalledApps();
+      if (nativeApps && nativeApps.length) {
+        blockerCachedApps = nativeApps.map(a => ({ pkg: a.pkg, name: a.name }));
+      } else {
+        blockerCachedApps = POPULAR_DISTRACTION_APPS.slice();
+      }
+    }
+    const seen = new Set(blockerCachedApps.map(a => a.pkg));
+    const merged = blockerCachedApps.slice();
+    POPULAR_DISTRACTION_APPS.forEach(p => { if (!seen.has(p.pkg)) { seen.add(p.pkg); merged.push(p); } });
+    return merged;
+  }
+
+  function renderAppBlockerModal() {
+    const blocked = new Set(Array.isArray(state.settings.blockedApps) ? state.settings.blockedApps : []);
+    const enabled = state.settings.blockerEnabled !== false;
+    const sw = document.getElementById('blockerModalSwitch');
+    if (sw) { sw.classList.toggle('on', enabled); sw.setAttribute('aria-checked', String(enabled)); }
+
+    const todayBadge = document.getElementById('blockerTodayCount');
+    if (todayBadge) {
+      const n = blockerStatusCache.blocksToday || 0;
+      todayBadge.textContent = `${n} blocked today`;
+    }
+    const selLbl = document.getElementById('blockerSelectedCount');
+    if (selLbl) selLbl.textContent = `${blocked.size} selected`;
+
+    const isNat = nativeBridge.isNative();
+    const setPermCard = (cardId, btnId, granted, grantTxt) => {
+      const c = document.getElementById(cardId), b = document.getElementById(btnId);
+      if (!c || !b) return;
+      c.classList.toggle('granted', !!granted);
+      b.textContent = granted ? 'Granted ✓' : (isNat ? grantTxt : 'APK Only');
+      b.disabled = !!granted && isNat;
+    };
+    setPermCard('permNotifCard', 'permNotifBtn', nativeBridge.hasNotifPermission(), 'Allow');
+    setPermCard('permUsageCard', 'permUsageBtn', isNat && !!blockerStatusCache.usageAccess, 'Grant');
+    setPermCard('permOverlayCard', 'permOverlayBtn', isNat && !!blockerStatusCache.overlayAccess, 'Grant');
+
+    const presetRow = document.getElementById('blockerPresetRow');
+    if (presetRow) {
+      presetRow.innerHTML = POPULAR_DISTRACTION_APPS.map(p => {
+        const active = blocked.has(p.pkg);
+        return `<button type="button" class="blocker-preset-chip${active ? ' active' : ''}" data-block-pkg="${escapeHtml(p.pkg)}">${active ? '🚫 ' : ''}${escapeHtml(p.name)}</button>`;
+      }).join('');
+      presetRow.querySelectorAll('[data-block-pkg]').forEach(btn => {
+        btn.addEventListener('click', () => toggleBlockedPkg(btn.dataset.blockPkg));
+      });
+    }
+
+    const listEl = document.getElementById('blockerAppsList');
+    if (listEl) {
+      const q = blockerSearchQuery.trim().toLowerCase();
+      const apps = getDisplayAppsList().filter(a => !q || a.name.toLowerCase().includes(q) || a.pkg.toLowerCase().includes(q));
+      if (!apps.length) {
+        listEl.innerHTML = `<div class="muted" style="text-align:center;padding:14px;">No matching apps found.</div>`;
+      } else {
+        listEl.innerHTML = apps.map(a => {
+          const isB = blocked.has(a.pkg);
+          return `<button type="button" class="blocker-app-item${isB ? ' blocked' : ''}" data-app-pkg="${escapeHtml(a.pkg)}">`
+            + `<div class="blocker-app-meta"><div class="blocker-app-name">${escapeHtml(a.name)}</div><div class="blocker-app-pkg">${escapeHtml(a.pkg)}</div></div>`
+            + `<span class="blocker-check">${isB ? '✓' : ''}</span></button>`;
+        }).join('');
+        listEl.querySelectorAll('[data-app-pkg]').forEach(row => {
+          row.addEventListener('click', () => toggleBlockedPkg(row.dataset.appPkg));
+        });
+      }
+    }
+  }
+
+  function openAppBlockerModal() {
+    blockerCachedApps = null;
+    refreshBlockerStatus();
+    renderAppBlockerModal();
+    document.getElementById('appBlockerModal').classList.add('open');
   }
   function copyToClipboard(text) {
     try { if (nativeBridge.isNative()) { window.AndroidBridge.copyToClipboard(text); return; } } catch (e) {}
@@ -3093,6 +3312,7 @@
     }
     applyBatterySaverMode();
     updateNotifStatusUI();
+    refreshBlockerStatus();
     renderTimerUI();
     scheduleRenderLoop();
   };
@@ -3119,6 +3339,41 @@
     document.getElementById('strictModeBtn').addEventListener('click', () => {
       state.settings.strictMode = !state.settings.strictMode; sessionDistractions = 0; saveState(false); renderTimerUI();
       showToast(state.settings.strictMode ? 'Strict Shield ON (+50 XP for clean run!)' : 'Strict Shield OFF');
+    });
+    document.getElementById('appBlockerBtn').addEventListener('click', openAppBlockerModal);
+    document.getElementById('openAppBlockerSettingsBtn').addEventListener('click', openAppBlockerModal);
+    document.getElementById('closeBlockerModalBtn').addEventListener('click', () => {
+      document.getElementById('appBlockerModal').classList.remove('open');
+      updateAppBlockerPillUI();
+    });
+    document.getElementById('appBlockerModal').addEventListener('click', e => {
+      if (e.target && e.target.id === 'appBlockerModal') {
+        document.getElementById('appBlockerModal').classList.remove('open');
+        updateAppBlockerPillUI();
+      }
+    });
+    document.getElementById('blockerModalSwitch').addEventListener('click', () => {
+      state.settings.blockerEnabled = !(state.settings.blockerEnabled !== false);
+      saveState(false);
+      nativeBridge.setBlockerEnabled(state.settings.blockerEnabled);
+      updateAppBlockerPillUI();
+      renderAppBlockerModal();
+      showToast(state.settings.blockerEnabled ? 'App Blocker enabled' : 'App Blocker paused');
+    });
+    document.getElementById('permNotifBtn').addEventListener('click', () => {
+      nativeBridge.requestNotifPermission();
+      if (!nativeBridge.isNative()) showToast('Native notifications run inside the Android APK');
+      setTimeout(() => { updateNotifStatusUI(); refreshBlockerStatus(); }, 600);
+    });
+    document.getElementById('permUsageBtn').addEventListener('click', () => {
+      if (!nativeBridge.openUsageAccessSettings()) showToast('Grant Usage Access inside the Android APK');
+    });
+    document.getElementById('permOverlayBtn').addEventListener('click', () => {
+      if (!nativeBridge.openOverlaySettings()) showToast('Grant Display Over Other Apps inside the Android APK');
+    });
+    document.getElementById('blockerSearchInput').addEventListener('input', e => {
+      blockerSearchQuery = e.target.value || '';
+      renderAppBlockerModal();
     });
     document.getElementById('quick5StartBtn').addEventListener('click', () => {
       state.settings.customFocus = 5; setTimerMode('custom', 'focus'); startTimer(); showToast('5-minute sprint started — just begin!');
@@ -3527,6 +3782,13 @@
       showToast(isEcoMode() ? 'Eco Battery Saver ON' : 'Standard performance mode');
     });
     document.getElementById('hapticsSwitch').addEventListener('click', () => { state.settings.haptics = !(state.settings.haptics !== false); saveState(false); renderSyncAndSettings(); if (state.settings.haptics) nativeBridge.haptic('medium'); });
+    document.getElementById('liveNotifSwitch').addEventListener('click', () => {
+      state.settings.liveNotifEnabled = !(state.settings.liveNotifEnabled !== false);
+      if (state.settings.liveNotifEnabled) nativeBridge.requestNotifPermission();
+      nativeBridge.setLiveNotifEnabled(state.settings.liveNotifEnabled);
+      saveState(false); renderSyncAndSettings();
+      showToast(state.settings.liveNotifEnabled ? 'Live background notification ON' : 'Background notification OFF');
+    });
     document.getElementById('dailyRemSwitch').addEventListener('click', () => { state.settings.dailyReminderEnabled = !state.settings.dailyReminderEnabled; if (state.settings.dailyReminderEnabled) nativeBridge.requestNotifPermission(); nativeBridge.syncDailyReminder(); saveState(false); renderSyncAndSettings(); });
     document.getElementById('dailyRemTime').addEventListener('change', e => { state.settings.dailyReminderTime = e.target.value || '19:00'; nativeBridge.syncDailyReminder(); saveState(false); updateNotifStatusUI(); });
     document.getElementById('subjectForm').addEventListener('submit', e => {
@@ -3551,7 +3813,7 @@
     });
     document.getElementById('resetAllDataBtn').addEventListener('click', () => document.getElementById('confirmModal').classList.add('open'));
     document.getElementById('cancelClearBtn').addEventListener('click', () => document.getElementById('confirmModal').classList.remove('open'));
-    document.getElementById('confirmClearBtn').addEventListener('click', () => { state = DEFAULT_STATE(); saveState(false); setTimerMode('pomodoro', 'focus'); document.getElementById('confirmModal').classList.remove('open'); renderAll(); showToast('All local data cleared'); });
+    document.getElementById('confirmClearBtn').addEventListener('click', () => { state = DEFAULT_STATE(); saveState(false); syncBlockerToNative(); setTimerMode('pomodoro', 'focus'); document.getElementById('confirmModal').classList.remove('open'); renderAll(); showToast('All local data cleared'); });
 
     // Keyboard shortcuts
     window.addEventListener('keydown', e => {
@@ -3654,6 +3916,7 @@
     });
     reconcileFromQuickState();
     pushNativeQuickState();
+    syncBlockerToNative();
     state.lastOpenedAt = Date.now(); saveState(false); nativeBridge.scheduleInactivityReminder();
     setInterval(() => check3DayInactivity(false), 30 * 60 * 1000);
     applyBatterySaverMode();

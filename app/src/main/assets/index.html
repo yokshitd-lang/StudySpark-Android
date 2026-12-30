@@ -33,7 +33,7 @@
         </div>
         <div>
           <div class="brand-title">StudySpark</div>
-          <div class="brand-sub"><span class="status-dot"></span><span>v3.4 • Offline</span></div>
+          <div class="brand-sub"><span class="status-dot"></span><span>v3.5 • Offline</span></div>
         </div>
       </div>
 
@@ -82,7 +82,7 @@
         <div class="brand-title">StudySpark</div>
         <div class="brand-sub">
           <span id="netDot" class="status-dot"></span>
-          <span id="netStatusLabel">v3.4 • 100% Offline</span>
+          <span id="netStatusLabel">v3.5 • 100% Offline</span>
         </div>
       </div>
     </div>
@@ -277,9 +277,14 @@
             <button class="mood-chip" data-mood="tired" type="button" title="Tired">😴</button>
             <button class="mood-chip" data-mood="stressed" type="button" title="Stressed">😤</button>
           </div>
-          <button id="strictModeBtn" class="shield-pill" type="button" title="Strict Focus Shield tracks app switches during a session">
-            <span>🛡️</span><span id="strictModeLabel">Shield: Off</span>
-          </button>
+          <div class="blocker-pill-row">
+            <button id="strictModeBtn" class="shield-pill" type="button" title="Strict Focus Shield tracks app switches during a session">
+              <span>🛡️</span><span id="strictModeLabel">Shield: Off</span>
+            </button>
+            <button id="appBlockerBtn" class="shield-pill" type="button" title="Block distracting apps while timer runs">
+              <span>🚫</span><span id="appBlockerLabel">Blocker: Off</span>
+            </button>
+          </div>
         </div>
 
         <!-- Guided Box Breathing Break Assistant -->
@@ -1237,6 +1242,20 @@
           </div>
           <div class="toggle-row">
             <div>
+              <div>Background timer notification</div>
+              <div id="liveNotifStatusLabel" class="muted" style="font-size:0.7rem;">Keep timer running &amp; visible after leaving app</div>
+            </div>
+            <button id="liveNotifSwitch" class="switch on" type="button" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div>Distraction app blocker</div>
+              <div id="blockerStatusLabel" class="muted" style="font-size:0.7rem;">0 apps selected</div>
+            </div>
+            <button id="openAppBlockerSettingsBtn" class="btn btn-soft btn-sm" type="button">Configure Apps</button>
+          </div>
+          <div class="toggle-row">
+            <div>
               <div>Daily study reminder</div>
               <div id="notifStatusLabel" class="muted" style="font-size:0.7rem;">Tap switch to enable</div>
             </div>
@@ -1285,7 +1304,7 @@
         </div>
 
         <div id="appVersionFooter" class="muted mt-16" style="text-align:center;font-size:0.72rem;padding-top:10px;border-top:1px solid var(--border);">
-          StudySpark v3.4.0 • 100% Offline • Zero Tracking
+          StudySpark v3.5.0 • 100% Offline • Zero Tracking
         </div>
       </div>
     </div>
@@ -1398,6 +1417,69 @@
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">
       <button id="startEngineNowBtn" class="btn btn-primary" type="button" style="width:100%;">Start Engine & Ride Now</button>
       <button id="dismissInactivityBtn" class="btn btn-soft btn-sm" type="button" style="width:100%;">Later</button>
+    </div>
+  </div>
+</div>
+
+<!-- Distraction App Blocker Modal (v3.5) -->
+<div id="appBlockerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="appBlockerModalTitle">
+  <div class="modal-card blocker-modal-card">
+    <div class="row-between">
+      <div>
+        <div id="appBlockerModalTitle" style="font-size:1.05rem;font-weight:800;">Distraction App Blocker</div>
+        <div class="muted" style="font-size:0.72rem;">Locks selected apps while your focus timer is running</div>
+      </div>
+      <span id="blockerTodayCount" class="blocker-stat-pill">0 blocked today</span>
+    </div>
+
+    <div class="blocker-scroll-body">
+      <div class="toggle-row" style="padding:4px 0 8px;">
+        <span style="font-weight:700;font-size:0.84rem;">Enable App Blocker</span>
+        <button id="blockerModalSwitch" class="switch on" type="button" role="switch" aria-checked="true"></button>
+      </div>
+
+      <div class="blocker-perm-grid">
+        <div id="permNotifCard" class="blocker-perm-card">
+          <div>
+            <div style="font-weight:700;">Notifications</div>
+            <div class="perm-sub">Live background countdown &amp; Pause/+5m/Stop controls</div>
+          </div>
+          <button id="permNotifBtn" class="btn btn-soft btn-xs" type="button">Allow</button>
+        </div>
+        <div id="permUsageCard" class="blocker-perm-card">
+          <div>
+            <div style="font-weight:700;">Usage Access</div>
+            <div class="perm-sub">Detects when a blocked app opens</div>
+          </div>
+          <button id="permUsageBtn" class="btn btn-soft btn-xs" type="button">Grant</button>
+        </div>
+        <div id="permOverlayCard" class="blocker-perm-card">
+          <div>
+            <div style="font-weight:700;">Display over other apps</div>
+            <div class="perm-sub">Shows instant lock shield on top of distracted apps</div>
+          </div>
+          <button id="permOverlayBtn" class="btn btn-soft btn-xs" type="button">Grant</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:0.76rem;font-weight:700;margin-bottom:6px;">Quick Popular Apps</div>
+        <div id="blockerPresetRow" class="blocker-preset-row"></div>
+      </div>
+
+      <div>
+        <div class="row-between" style="margin-bottom:6px;">
+          <span style="font-size:0.76rem;font-weight:700;">Installed Apps</span>
+          <span id="blockerSelectedCount" class="muted" style="font-size:0.72rem;">0 selected</span>
+        </div>
+        <input id="blockerSearchInput" class="input" type="search" placeholder="Search apps or package name..." style="width:100%;padding:7px 10px;font-size:0.8rem;margin-bottom:8px;">
+        <div id="blockerAppsList" class="blocker-apps-list"></div>
+      </div>
+    </div>
+
+    <div class="row-between" style="padding-top:6px;border-top:1px solid var(--border);">
+      <span class="muted" style="font-size:0.7rem;">100% on-device • zero data sent</span>
+      <button id="closeBlockerModalBtn" class="btn btn-primary btn-sm" type="button" style="min-width:100px;">Done</button>
     </div>
   </div>
 </div>
