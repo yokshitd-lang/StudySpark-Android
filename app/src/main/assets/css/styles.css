@@ -2772,3 +2772,357 @@ body.eco-mode .study-panel {
   border: 1px solid rgba(239, 68, 68, 0.35);
 }
 
+/* ---------- STUDYSPARK v3.6 TRANSPARENT GLASS & WALLPAPERS ---------- */
+:root, [data-theme="minimal-light"], [data-theme="daylight"] {
+  --glass-rgb: 255, 255, 255;
+  --glass-edge-rgb: 18, 18, 21;
+  --glass-primary-rgb: 18, 18, 21;
+  --glass-primary-text: #ffffff;
+  --glass-card-a: 0.28;
+  --glass-elev-a: 0.22;
+  --glass-btn-a: 0.18;
+  --glass-nav-a: 0.34;
+  --glass-primary-a: 0.30;
+  --glass-border-a: 0.16;
+  --glass-border-strong-a: 0.28;
+  --glass-blur: 10px;
+  --wp-dim-rgb: 246, 246, 243;
+  --wp-dim-a: 0.36;
+}
+[data-theme="night-study"] {
+  --glass-rgb: 14, 17, 28;
+  --glass-edge-rgb: 255, 255, 255;
+  --glass-primary-rgb: 255, 255, 255;
+  --glass-primary-text: #f8fafc;
+}
+[data-theme="obsidian"] {
+  --glass-rgb: 14, 14, 18;
+  --glass-edge-rgb: 255, 255, 255;
+  --glass-primary-rgb: 255, 255, 255;
+  --glass-primary-text: #f8fafc;
+}
+[data-theme="violet"] {
+  --glass-rgb: 21, 22, 36;
+  --glass-edge-rgb: 255, 255, 255;
+  --glass-primary-rgb: 155, 140, 255;
+  --glass-primary-text: #ffffff;
+}
+[data-theme="terracotta"] {
+  --glass-rgb: 33, 24, 21;
+  --glass-edge-rgb: 255, 235, 220;
+  --glass-primary-rgb: 224, 99, 72;
+  --glass-primary-text: #ffffff;
+}
+[data-theme="forest"] {
+  --glass-rgb: 14, 28, 21;
+  --glass-edge-rgb: 210, 255, 225;
+  --glass-primary-rgb: 82, 196, 124;
+  --glass-primary-text: #f8fffb;
+}
+[data-theme="sunset"] {
+  --glass-rgb: 30, 20, 40;
+  --glass-edge-rgb: 255, 220, 235;
+  --glass-primary-rgb: 251, 113, 133;
+  --glass-primary-text: #ffffff;
+}
+[data-theme="cyber"] {
+  --glass-rgb: 10, 22, 26;
+  --glass-edge-rgb: 190, 255, 245;
+  --glass-primary-rgb: 45, 212, 191;
+  --glass-primary-text: #ebfffa;
+}
+[data-theme="night-study"],
+[data-theme="obsidian"],
+[data-theme="violet"],
+[data-theme="terracotta"],
+[data-theme="forest"],
+[data-theme="sunset"],
+[data-theme="cyber"] {
+  --wp-dim-rgb: 5, 6, 10;
+}
+
+/* Safe-area protection against status bar / punch-hole clipping */
+.app-shell {
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
+}
+@media (max-width: 679px) {
+  .app-shell {
+    padding-top: max(10px, env(safe-area-inset-top, 0px));
+  }
+}
+
+/* Fixed Background Wallpaper Layer */
+.wallpaper-layer {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.wallpaper-layer.active {
+  display: block;
+}
+.wallpaper-dim-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: rgba(var(--wp-dim-rgb), var(--wp-dim-a));
+}
+.wallpaper-dim-overlay.active {
+  display: block;
+}
+
+/* Built-In Zero-Network Wallpapers */
+.wp-crimson-circuit {
+  background-color: #050506;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(239, 68, 68, 0.42), transparent 46%),
+    radial-gradient(circle at 86% 78%, rgba(220, 38, 38, 0.34), transparent 50%),
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.05), transparent 62%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 12px);
+}
+.wp-midnight-nebula {
+  background-color: #050712;
+  background-image:
+    radial-gradient(circle at 20% 18%, rgba(56, 189, 248, 0.42), transparent 48%),
+    radial-gradient(circle at 82% 28%, rgba(168, 85, 247, 0.44), transparent 50%),
+    radial-gradient(circle at 52% 86%, rgba(244, 63, 94, 0.30), transparent 48%);
+}
+.wp-emerald-mist {
+  background-color: #05110c;
+  background-image:
+    radial-gradient(circle at 24% 16%, rgba(52, 211, 153, 0.38), transparent 48%),
+    radial-gradient(circle at 80% 72%, rgba(16, 185, 129, 0.30), transparent 52%),
+    radial-gradient(circle at 68% 18%, rgba(56, 189, 248, 0.22), transparent 44%);
+}
+.wp-sunset-drift {
+  background-color: #140b18;
+  background-image:
+    radial-gradient(circle at 50% 92%, rgba(251, 146, 60, 0.50), transparent 52%),
+    radial-gradient(circle at 82% 24%, rgba(244, 63, 94, 0.38), transparent 48%),
+    radial-gradient(circle at 18% 22%, rgba(168, 85, 247, 0.36), transparent 50%);
+}
+.wp-cyber-grid {
+  background-color: #040d10;
+  background-image:
+    radial-gradient(circle at 50% 14%, rgba(45, 212, 191, 0.34), transparent 46%),
+    radial-gradient(circle at 85% 88%, rgba(14, 165, 233, 0.28), transparent 48%),
+    linear-gradient(rgba(45, 212, 191, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45, 212, 191, 0.08) 1px, transparent 1px);
+  background-size: auto, auto, 34px 34px, 34px 34px;
+}
+.wp-frosted-aurora {
+  background-color: #eef2ff;
+  background-image:
+    radial-gradient(circle at 16% 18%, rgba(251, 113, 133, 0.38), transparent 48%),
+    radial-gradient(circle at 84% 22%, rgba(56, 189, 248, 0.40), transparent 50%),
+    radial-gradient(circle at 46% 86%, rgba(52, 211, 153, 0.32), transparent 50%);
+}
+
+/* When wallpaper is active, let it shine clearly behind everything */
+body.has-wallpaper {
+  background-image: none !important;
+}
+body.has-wallpaper .sky-backdrop {
+  opacity: 0.08 !important;
+}
+body.has-wallpaper .sky-canvas {
+  opacity: 0.55;
+}
+body.has-wallpaper .dial-track {
+  stroke: rgba(var(--glass-edge-rgb), 0.22);
+}
+body.has-wallpaper .time-readout,
+body.has-wallpaper .brand-title,
+body.has-wallpaper .card-title {
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.28);
+}
+[data-theme="minimal-light"] body.has-wallpaper .time-readout,
+[data-theme="daylight"] body.has-wallpaper .time-readout,
+html[data-theme="minimal-light"] body.has-wallpaper .time-readout,
+html[data-theme="daylight"] body.has-wallpaper .time-readout,
+html[data-theme="minimal-light"] body.has-wallpaper .brand-title,
+html[data-theme="daylight"] body.has-wallpaper .brand-title,
+html[data-theme="minimal-light"] body.has-wallpaper .card-title,
+html[data-theme="daylight"] body.has-wallpaper .card-title {
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.45);
+}
+
+/* ---------- FULL-APP TRANSPARENT GLASS SURFACES ---------- */
+body.glass-ui .card,
+body.glass-ui .kpi-card,
+body.glass-ui .modal-card,
+body.glass-ui .desktop-sidebar {
+  background: rgba(var(--glass-rgb), var(--glass-card-a)) !important;
+  border-color: rgba(var(--glass-edge-rgb), var(--glass-border-a)) !important;
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+}
+body.glass-ui .license-card {
+  background: linear-gradient(145deg, rgba(var(--glass-rgb), calc(var(--glass-card-a) + 0.10)), rgba(var(--glass-rgb), var(--glass-elev-a))) !important;
+  border-color: var(--accent) !important;
+}
+
+body.glass-ui .bottom-nav {
+  background: rgba(var(--glass-rgb), var(--glass-nav-a)) !important;
+  border-color: rgba(var(--glass-edge-rgb), var(--glass-border-a)) !important;
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+}
+
+body.glass-ui .mode-tabs,
+body.glass-ui .custom-time-bar,
+body.glass-ui .focus-meta-strip,
+body.glass-ui .p911-bar,
+body.glass-ui .mini-player-bar,
+body.glass-ui .quote-strip,
+body.glass-ui .study-subtabs,
+body.glass-ui .sidebar-footer,
+body.glass-ui .eq-grid,
+body.glass-ui .task-item,
+body.glass-ui .playlist-card,
+body.glass-ui .exam-item,
+body.glass-ui .badge-card,
+body.glass-ui .license-stat,
+body.glass-ui .blocker-perm-card,
+body.glass-ui .blocker-app-item,
+body.glass-ui .local-track-item,
+body.glass-ui .quiz-q-box,
+body.glass-ui .flashcard,
+body.glass-ui .telemetry-cell,
+body.glass-ui .visualizer-box,
+body.glass-ui .viz-mode-pills,
+body.glass-ui .now-playing-card,
+body.glass-ui .goal-bar-bg {
+  background: rgba(var(--glass-rgb), var(--glass-elev-a));
+  border-color: rgba(var(--glass-edge-rgb), var(--glass-border-a));
+}
+
+body.glass-ui .btn-soft,
+body.glass-ui .icon-btn,
+body.glass-ui .pill-stat:not(.streak),
+body.glass-ui .subject-chip:not(.active),
+body.glass-ui .shield-pill:not(.on):not(.warn):not(.blocker-on),
+body.glass-ui .theme-btn:not(.active),
+body.glass-ui .circuit-tag,
+body.glass-ui .blocker-preset-chip:not(.active),
+body.glass-ui .input,
+body.glass-ui .select,
+body.glass-ui .custom-num,
+body.glass-ui .star-btn:not(.active),
+body.glass-ui .filter-pill:not(.active),
+body.glass-ui .preset-chip:not(.active),
+body.glass-ui .glance-chip,
+body.glass-ui .wp-preset-btn:not(.active),
+body.glass-ui .sidebar-kbd,
+body.glass-ui .np-pill {
+  background: rgba(var(--glass-rgb), var(--glass-btn-a));
+  border-color: rgba(var(--glass-edge-rgb), var(--glass-border-a));
+}
+body.glass-ui .btn-soft:hover,
+body.glass-ui .icon-btn:hover,
+body.glass-ui .wp-preset-btn:hover {
+  background: rgba(var(--glass-rgb), calc(var(--glass-btn-a) + 0.14));
+  border-color: rgba(var(--glass-edge-rgb), var(--glass-border-strong-a));
+}
+
+body.glass-ui .btn-primary {
+  background: rgba(var(--glass-primary-rgb), var(--glass-primary-a)) !important;
+  color: var(--glass-primary-text) !important;
+  border: 1px solid rgba(var(--glass-edge-rgb), var(--glass-border-strong-a)) !important;
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
+}
+body.glass-ui .mode-tab.active,
+body.glass-ui .viz-pill.active {
+  background: color-mix(in srgb, var(--accent) 72%, transparent);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+body.glass-ui .switch:not(.on) {
+  background: rgba(var(--glass-rgb), var(--glass-btn-a));
+  border-color: rgba(var(--glass-edge-rgb), var(--glass-border-strong-a));
+}
+body.glass-ui .toast {
+  background: rgba(var(--glass-rgb), calc(var(--glass-card-a) + 0.34));
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+}
+body.glass-ui .btn-nitro {
+  background: rgba(6, 182, 212, 0.16);
+}
+body.glass-ui .nav-btn.active {
+  background: rgba(var(--glass-rgb), calc(var(--glass-btn-a) + 0.08));
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+}
+body.glass-ui .brand-mark {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* Eco Battery Saver keeps full RGBA transparency, skips costly GPU blur */
+body.eco-mode.glass-ui .card,
+body.eco-mode.glass-ui .kpi-card,
+body.eco-mode.glass-ui .modal-card,
+body.eco-mode.glass-ui .desktop-sidebar,
+body.eco-mode.glass-ui .bottom-nav,
+body.eco-mode.glass-ui .btn-primary,
+body.eco-mode.glass-ui .toast {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Wallpaper Picker Grid in Settings */
+.wp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+.wp-preset-btn {
+  border: 1.5px solid var(--border);
+  background: var(--bg-elevated);
+  border-radius: 12px;
+  padding: 5px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  color: var(--text);
+  font-size: 0.69rem;
+  font-weight: 700;
+  transition: transform 0.14s ease, border-color 0.16s ease;
+}
+.wp-preset-btn:active { transform: scale(0.96); }
+.wp-preset-btn.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.wp-swatch {
+  width: 100%;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.wp-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.wp-custom-chip {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+

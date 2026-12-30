@@ -119,10 +119,17 @@ public class MainActivity extends Activity {
                     intent.addCategory(Intent.CATEGORY_OPENABLE);
                     String[] accepts = params != null ? params.getAcceptTypes() : null;
                     boolean wantsAudio = false;
+                    boolean wantsImage = false;
                     if (accepts != null) {
                         for (String a : accepts) {
-                            if (a != null && a.toLowerCase(Locale.US).contains("audio")) {
+                            if (a == null) continue;
+                            String lower = a.toLowerCase(Locale.US);
+                            if (lower.contains("audio")) {
                                 wantsAudio = true;
+                                break;
+                            }
+                            if (lower.contains("image")) {
+                                wantsImage = true;
                                 break;
                             }
                         }
@@ -133,6 +140,9 @@ public class MainActivity extends Activity {
                             intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                         }
                         startActivityForResult(Intent.createChooser(intent, "Add Offline Audio Track"), REQ_FILE_CHOOSER);
+                    } else if (wantsImage) {
+                        intent.setType("image/*");
+                        startActivityForResult(Intent.createChooser(intent, "Pick Background Wallpaper"), REQ_FILE_CHOOSER);
                     } else {
                         intent.setType("*/*");
                         String[] mimeTypes = {"application/json", "text/plain", "application/octet-stream"};
@@ -400,7 +410,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "3.5.0";
+            return "3.6.0";
         }
 
         @JavascriptInterface

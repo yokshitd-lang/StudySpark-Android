@@ -1,8 +1,9 @@
-# StudySpark v3.5.0
+# StudySpark v3.6.0
 
 100% offline-first Android student focus timer built with zero external dependencies and **zero `INTERNET` permission**.
 
 ## Highlights
+- **Transparent Glass UI & Background Wallpapers (v3.6):** See-through glassmorphic styling across cards, **Start Focus** button, mode tabs, subject chips, telemetry bars, bottom nav, sidebar, inputs, and modals — paired with **7 built-in zero-network wallpapers** (`Off`, `Crimson Circuit`, `Midnight Nebula`, `Emerald Mist`, `Sunset Drift`, `Cyber Grid`, `Frosted Aurora`), **custom gallery photo upload** (persisted offline via IndexedDB with auto-resizing, zero storage permissions needed), and live **Glass Opacity**, **Glass Blur**, and **Wallpaper Dim** sliders. Eco Battery Saver preserves RGBA transparency while skipping GPU blur.
 - **Background Live Timer & Notification Controls (v3.5):** Runs a low-overhead Android foreground service (`StudyTimerService`, `specialUse`) so your focus countdown keeps running even when you leave or close the app — with an ongoing notification showing live countdown, progress bar, blocked-app count, and **Pause/Resume**, **+5m**, and **Stop** actions (toggleable via Settings → *Background timer notification*).
 - **Distraction App Blocker (v3.5):** Pick distracting apps from your installed launchable apps or 1-tap popular presets (`Instagram`, `YouTube`, `TikTok`, `Reddit`, `Snapchat`, `X / Twitter`, `WhatsApp`, `Discord`). During active Focus laps, opening a blocked app triggers an instant AMOLED Pit-Wall lock shield (`WindowManager` overlay / `AppBlockActivity` with live countdown & daily blocked counter).
 - **Focus Timer & Supercar HUD:** Pomodoro, Deep 50, Sprint 15, Exam 120, Flowmodoro, Custom modes, 5m Quick Start, Driver XP & 8 Ranks, Super License modal, Strict Focus Shield, Nitro Boost, Rev animations, and live speedometer.
@@ -17,7 +18,7 @@ Requires Android SDK (`platforms/android-34` and `build-tools/35.0.0`) and JDK (
 ```bash
 ./build-apk.sh
 ```
-Outputs signed `StudySpark-v3.5-debug.apk`.
+Outputs signed `StudySpark-v3.6-debug.apk`.
 
 ## Permissions
 - `android.permission.VIBRATE` — tactile haptics

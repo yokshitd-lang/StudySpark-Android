@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '3.5.0';
+  const APP_VERSION = '3.6.0';
   const APP_ICON_URI = (document.getElementById('appFavicon') && document.getElementById('appFavicon').getAttribute('href')) || '';
 
   try {
@@ -449,6 +449,11 @@
         blockedApps: [],
         blockerEnabled: true,
         liveNotifEnabled: true,
+        glassEnabled: true,
+        glassOpacity: 24,
+        glassBlur: 10,
+        wallpaperPreset: 'none',
+        wallpaperDim: 36,
         blueLight: 0,
         dailyReminderEnabled: false,
         dailyReminderTime: '19:00',
@@ -525,6 +530,11 @@
     m.settings.blockedApps = Array.isArray(m.settings.blockedApps) ? m.settings.blockedApps.filter(Boolean) : [];
     m.settings.blockerEnabled = m.settings.blockerEnabled !== false;
     m.settings.liveNotifEnabled = m.settings.liveNotifEnabled !== false;
+    m.settings.glassEnabled = m.settings.glassEnabled !== false;
+    m.settings.glassOpacity = Math.max(0, Math.min(100, Number(m.settings.glassOpacity ?? 24)));
+    m.settings.glassBlur = Math.max(0, Math.min(24, Number(m.settings.glassBlur ?? 10)));
+    m.settings.wallpaperDim = Math.max(0, Math.min(80, Number(m.settings.wallpaperDim ?? 36)));
+    m.settings.wallpaperPreset = typeof m.settings.wallpaperPreset === 'string' ? m.settings.wallpaperPreset : 'none';
     m.music = Object.assign({}, def.music, parsed.music || {});
     m.customMixes = Array.isArray(parsed.customMixes) ? parsed.customMixes : [];
     m.notes = Object.assign({}, def.notes, parsed.notes || {});
@@ -2859,12 +2869,151 @@
     }
   }
 
+  /* ---------- TRANSPARENT GLASS & BACKGROUND WALLPAPER (v3.6) ---------- */
+  const WP_PRESETS = ['none', 'crimson-circuit', 'midnight-nebula', 'emerald-mist', 'sunset-drift', 'cyber-grid', 'frosted-aurora'];
+  let customWallpaperUrl = null;
+  const wallpaperDB = {
+    open() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open('StudySparkWallpaperDB', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('wallpaper')) db.createObjectStore('wallpaper', { keyPath: 'id' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    },
+    async save(blob, name) {
+      try {
+        const db = await this.open();
+        const tx = db.transaction('wallpaper', 'readwrite');
+        tx.objectStore('wallpaper').put({ id: 'current', blob, name: String(name || 'Custom Photo') });
+      } catch (e) {}
+    },
+    async load() {
+      try {
+        const db = await this.open();
+        return await new Promise(res => {
+          const tx = db.transaction('wallpaper', 'readonly');
+          const req = tx.objectStore('wallpaper').get('current');
+          req.onsuccess = () => res(req.result || null);
+          req.onerror = () => res(null);
+        });
+      } catch (e) { return null; }
+    },
+    async clear() {
+      try {
+        const db = await this.open();
+        const tx = db.transaction('wallpaper', 'readwrite');
+        tx.objectStore('wallpaper').delete('current');
+      } catch (e) {}
+    }
+  };
+  let customWallpaperName = '';
+
+  function compressWallpaperIfNeeded(file) {
+    if (!file || file.size <= 2 * 1024 * 1024) return Promise.resolve(file);
+    return new Promise(resolve => {
+      const tmpUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxEdge = 1600;
+          let w = img.naturalWidth || maxEdge, h = img.naturalHeight || maxEdge;
+          if (w > maxEdge || h > maxEdge) {
+            const s = maxEdge / Math.max(w, h);
+            w = Math.round(w * s); h = Math.round(h * s);
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(tmpUrl);
+          c.toBlob(b => resolve(b || file), 'image/jpeg', 0.86);
+        } catch (e) {
+          URL.revokeObjectURL(tmpUrl);
+          resolve(file);
+        }
+      };
+      img.onerror = () => { URL.revokeObjectURL(tmpUrl); resolve(file); };
+      img.src = tmpUrl;
+    });
+  }
+
+  function applyWallpaperAndGlass() {
+    const root = document.documentElement;
+    const glassOn = state.settings.glassEnabled !== false;
+    const op = Math.max(0, Math.min(100, Number(state.settings.glassOpacity ?? 24)));
+    const blur = Math.max(0, Math.min(24, Number(state.settings.glassBlur ?? 10)));
+    const dim = Math.max(0, Math.min(80, Number(state.settings.wallpaperDim ?? 36)));
+    const preset = String(state.settings.wallpaperPreset || 'none');
+
+    document.body.classList.toggle('glass-ui', glassOn);
+    const t = op / 100;
+    root.style.setProperty('--glass-card-a', (0.04 + t * 0.90).toFixed(3));
+    root.style.setProperty('--glass-elev-a', (0.03 + t * 0.85).toFixed(3));
+    root.style.setProperty('--glass-btn-a', (0.03 + t * 0.78).toFixed(3));
+    root.style.setProperty('--glass-nav-a', (0.08 + t * 0.84).toFixed(3));
+    root.style.setProperty('--glass-primary-a', (0.14 + t * 0.72).toFixed(3));
+    root.style.setProperty('--glass-border-a', (0.16 + (1 - t) * 0.14).toFixed(3));
+    root.style.setProperty('--glass-border-strong-a', (0.28 + (1 - t) * 0.14).toFixed(3));
+    root.style.setProperty('--glass-blur', blur + 'px');
+    root.style.setProperty('--wp-dim-a', (dim / 100).toFixed(2));
+
+    const wpEl = document.getElementById('wallpaperLayer');
+    const dimEl = document.getElementById('wallpaperDimOverlay');
+    if (wpEl) {
+      WP_PRESETS.forEach(p => { if (p !== 'none') wpEl.classList.remove('wp-' + p); });
+      if (preset === 'custom' && customWallpaperUrl) {
+        wpEl.style.backgroundImage = `url("${customWallpaperUrl}")`;
+        wpEl.classList.add('active');
+        if (dimEl) dimEl.classList.toggle('active', dim > 0);
+        document.body.classList.add('has-wallpaper');
+      } else if (preset !== 'none' && WP_PRESETS.includes(preset)) {
+        wpEl.style.backgroundImage = '';
+        wpEl.classList.add('wp-' + preset);
+        wpEl.classList.add('active');
+        if (dimEl) dimEl.classList.toggle('active', dim > 0);
+        document.body.classList.add('has-wallpaper');
+      } else {
+        wpEl.style.backgroundImage = '';
+        wpEl.classList.remove('active');
+        if (dimEl) dimEl.classList.remove('active');
+        document.body.classList.remove('has-wallpaper');
+      }
+    }
+
+    // Sync Settings controls
+    const gSw = document.getElementById('glassModeSwitch');
+    if (gSw) { gSw.classList.toggle('on', glassOn); gSw.setAttribute('aria-checked', String(glassOn)); }
+    document.querySelectorAll('#wallpaperGrid .wp-preset-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.wp === preset);
+    });
+    const clrBtn = document.getElementById('clearWallpaperBtn');
+    const wpLbl = document.getElementById('wpCustomLabel');
+    if (clrBtn) clrBtn.style.display = customWallpaperUrl ? 'inline-flex' : 'none';
+    if (wpLbl) {
+      wpLbl.textContent = (preset === 'custom' && customWallpaperUrl)
+        ? (`Photo: ${customWallpaperName || 'Custom'}`).slice(0, 26)
+        : (preset !== 'none' ? `Preset: ${preset.replace(/-/g, ' ')}` : 'Offline • Zero upload');
+    }
+    const opIn = document.getElementById('glassOpacityInput'), opV = document.getElementById('glassOpacityVal');
+    if (opIn && opV) { opIn.value = op; opV.textContent = op + '%'; }
+    const blIn = document.getElementById('glassBlurInput'), blV = document.getElementById('glassBlurVal');
+    if (blIn && blV) { blIn.value = blur; blV.textContent = blur + 'px'; }
+    const dmIn = document.getElementById('wallpaperDimInput'), dmV = document.getElementById('wallpaperDimVal');
+    if (dmIn && dmV) { dmIn.value = dim; dmV.textContent = dim + '%'; }
+  }
+
   function renderSyncAndSettings() {
     const theme = state.theme || 'minimal-light';
     document.documentElement.setAttribute('data-theme', theme);
     const meta = THEME_META[theme] || THEME_META['minimal-light'];
     nativeBridge.setThemeColors(meta.bg, meta.light);
     applyBlueLightFilter();
+    applyWallpaperAndGlass();
     document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.themeChoice === theme));
 
     const pInp = document.getElementById('profileNameInput');
@@ -3071,7 +3220,7 @@
   function escapeHtml(str) { return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function updateNetworkIndicator() {
     document.getElementById('netDot').classList.toggle('offline', navigator.onLine === false);
-    document.getElementById('netStatusLabel').textContent = nativeBridge.isNative() ? 'v3.5 • Offline APK' : (navigator.onLine === false ? 'Offline Mode • Ready' : 'v3.5 • 100% Offline');
+    document.getElementById('netStatusLabel').textContent = nativeBridge.isNative() ? 'v3.6 • Offline APK' : (navigator.onLine === false ? 'Offline Mode • Ready' : 'v3.6 • 100% Offline');
   }
 
   /* ---------- DISTRACTION APP BLOCKER (v3.5) ---------- */
@@ -3789,6 +3938,55 @@
       saveState(false); renderSyncAndSettings();
       showToast(state.settings.liveNotifEnabled ? 'Live background notification ON' : 'Background notification OFF');
     });
+    document.getElementById('glassModeSwitch').addEventListener('click', () => {
+      state.settings.glassEnabled = !(state.settings.glassEnabled !== false);
+      saveState(false); applyWallpaperAndGlass();
+      showToast(state.settings.glassEnabled ? 'Transparent Glass UI ON' : 'Solid classic UI');
+    });
+    document.querySelectorAll('#wallpaperGrid .wp-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.settings.wallpaperPreset = btn.dataset.wp || 'none';
+        if (state.settings.wallpaperPreset !== 'none' && !state.settings.glassEnabled) {
+          state.settings.glassEnabled = true;
+        }
+        nativeBridge.haptic('light');
+        saveState(false); applyWallpaperAndGlass();
+        showToast(state.settings.wallpaperPreset === 'none' ? 'Wallpaper cleared' : `Wallpaper: ${btn.textContent.trim()}`);
+      });
+    });
+    document.getElementById('pickWallpaperBtn').addEventListener('click', () => document.getElementById('wallpaperFileInput').click());
+    document.getElementById('wallpaperFileInput').addEventListener('change', e => {
+      const file = e.target && e.target.files && e.target.files[0];
+      if (!file) return;
+      const cleanName = (file.name || 'Custom Photo').replace(/\.[^/.]+$/, '').slice(0, 24);
+      compressWallpaperIfNeeded(file).then(blob => {
+        if (customWallpaperUrl) { try { URL.revokeObjectURL(customWallpaperUrl); } catch (err) {} }
+        customWallpaperUrl = URL.createObjectURL(blob);
+        customWallpaperName = cleanName;
+        state.settings.wallpaperPreset = 'custom';
+        state.settings.glassEnabled = true;
+        wallpaperDB.save(blob, cleanName);
+        saveState(false); applyWallpaperAndGlass();
+        showToast('Background wallpaper applied!');
+      });
+      e.target.value = '';
+    });
+    document.getElementById('clearWallpaperBtn').addEventListener('click', () => {
+      if (customWallpaperUrl) { try { URL.revokeObjectURL(customWallpaperUrl); } catch (err) {} }
+      customWallpaperUrl = null;
+      customWallpaperName = '';
+      wallpaperDB.clear();
+      if (state.settings.wallpaperPreset === 'custom') state.settings.wallpaperPreset = 'none';
+      saveState(false); applyWallpaperAndGlass();
+      showToast('Custom wallpaper removed');
+    });
+    [['glassOpacityInput', 'glassOpacity'], ['glassBlurInput', 'glassBlur'], ['wallpaperDimInput', 'wallpaperDim']].forEach(([elId, key]) => {
+      document.getElementById(elId).addEventListener('input', e => {
+        state.settings[key] = Number(e.target.value);
+        applyWallpaperAndGlass();
+      });
+      document.getElementById(elId).addEventListener('change', () => saveState(false));
+    });
     document.getElementById('dailyRemSwitch').addEventListener('click', () => { state.settings.dailyReminderEnabled = !state.settings.dailyReminderEnabled; if (state.settings.dailyReminderEnabled) nativeBridge.requestNotifPermission(); nativeBridge.syncDailyReminder(); saveState(false); renderSyncAndSettings(); });
     document.getElementById('dailyRemTime').addEventListener('change', e => { state.settings.dailyReminderTime = e.target.value || '19:00'; nativeBridge.syncDailyReminder(); saveState(false); updateNotifStatusUI(); });
     document.getElementById('subjectForm').addEventListener('submit', e => {
@@ -3813,7 +4011,12 @@
     });
     document.getElementById('resetAllDataBtn').addEventListener('click', () => document.getElementById('confirmModal').classList.add('open'));
     document.getElementById('cancelClearBtn').addEventListener('click', () => document.getElementById('confirmModal').classList.remove('open'));
-    document.getElementById('confirmClearBtn').addEventListener('click', () => { state = DEFAULT_STATE(); saveState(false); syncBlockerToNative(); setTimerMode('pomodoro', 'focus'); document.getElementById('confirmModal').classList.remove('open'); renderAll(); showToast('All local data cleared'); });
+    document.getElementById('confirmClearBtn').addEventListener('click', () => {
+      if (customWallpaperUrl) { try { URL.revokeObjectURL(customWallpaperUrl); } catch (err) {} }
+      customWallpaperUrl = null; customWallpaperName = ''; wallpaperDB.clear();
+      state = DEFAULT_STATE(); saveState(false); syncBlockerToNative(); setTimerMode('pomodoro', 'focus');
+      document.getElementById('confirmModal').classList.remove('open'); renderAll(); showToast('All local data cleared');
+    });
 
     // Keyboard shortcuts
     window.addEventListener('keydown', e => {
@@ -3894,6 +4097,14 @@
           if (item && item.blob) localTracks.push({ id: item.id, name: item.name, url: URL.createObjectURL(item.blob) });
         });
         renderMusicUI();
+      }
+    });
+    wallpaperDB.load().then(saved => {
+      if (saved && saved.blob) {
+        if (customWallpaperUrl) { try { URL.revokeObjectURL(customWallpaperUrl); } catch (err) {} }
+        customWallpaperUrl = URL.createObjectURL(saved.blob);
+        customWallpaperName = saved.name || 'Custom Photo';
+        applyWallpaperAndGlass();
       }
     });
     window.__studySparkMediaAction = act => {

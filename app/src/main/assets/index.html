@@ -15,6 +15,8 @@
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+<div id="wallpaperLayer" class="wallpaper-layer" aria-hidden="true"></div>
+<div id="wallpaperDimOverlay" class="wallpaper-dim-overlay" aria-hidden="true"></div>
 <div id="blueLightOverlay" class="bluelight-overlay" aria-hidden="true"></div>
 <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -33,7 +35,7 @@
         </div>
         <div>
           <div class="brand-title">StudySpark</div>
-          <div class="brand-sub"><span class="status-dot"></span><span>v3.5 • Offline</span></div>
+          <div class="brand-sub"><span class="status-dot"></span><span>v3.6 • Offline</span></div>
         </div>
       </div>
 
@@ -82,7 +84,7 @@
         <div class="brand-title">StudySpark</div>
         <div class="brand-sub">
           <span id="netDot" class="status-dot"></span>
-          <span id="netStatusLabel">v3.5 • 100% Offline</span>
+          <span id="netStatusLabel">v3.6 • 100% Offline</span>
         </div>
       </div>
     </div>
@@ -1184,6 +1186,60 @@
           </button>
         </div>
 
+        <div class="studio-divider mt-16">
+          <div class="toggle-row" style="padding-top:4px;border-bottom:none;">
+            <div>
+              <div style="font-size:0.84rem;font-weight:700;">Transparent Glass &amp; Wallpaper</div>
+              <div class="muted" style="font-size:0.7rem;">See-through cards, buttons &amp; bars over any wallpaper</div>
+            </div>
+            <button id="glassModeSwitch" class="switch on" type="button" role="switch" aria-checked="true" aria-label="Toggle Transparent Glass UI"></button>
+          </div>
+          <div class="wp-actions-row">
+            <button id="pickWallpaperBtn" class="btn btn-soft btn-xs" type="button">🖼️ Pick Photo</button>
+            <input id="wallpaperFileInput" type="file" accept="image/*" style="display:none;">
+            <button id="clearWallpaperBtn" class="btn btn-danger btn-xs" type="button" style="display:none;">Clear Photo</button>
+            <span id="wpCustomLabel" class="wp-custom-chip">Offline • Zero upload</span>
+          </div>
+          <div class="wp-grid" id="wallpaperGrid">
+            <button class="wp-preset-btn active" data-wp="none" type="button">
+              <span class="wp-swatch" style="background:var(--bg);"></span>Off
+            </button>
+            <button class="wp-preset-btn" data-wp="crimson-circuit" type="button">
+              <span class="wp-swatch wp-crimson-circuit"></span>Crimson
+            </button>
+            <button class="wp-preset-btn" data-wp="midnight-nebula" type="button">
+              <span class="wp-swatch wp-midnight-nebula"></span>Nebula
+            </button>
+            <button class="wp-preset-btn" data-wp="emerald-mist" type="button">
+              <span class="wp-swatch wp-emerald-mist"></span>Emerald
+            </button>
+            <button class="wp-preset-btn" data-wp="sunset-drift" type="button">
+              <span class="wp-swatch wp-sunset-drift"></span>Sunset
+            </button>
+            <button class="wp-preset-btn" data-wp="cyber-grid" type="button">
+              <span class="wp-swatch wp-cyber-grid"></span>Cyber
+            </button>
+            <button class="wp-preset-btn" data-wp="frosted-aurora" type="button">
+              <span class="wp-swatch wp-frosted-aurora"></span>Aurora
+            </button>
+          </div>
+          <div class="slider-row">
+            <label for="glassOpacityInput">Glass Opacity</label>
+            <input id="glassOpacityInput" type="range" min="0" max="100" step="2" value="24">
+            <span id="glassOpacityVal" class="slider-val">24%</span>
+          </div>
+          <div class="slider-row">
+            <label for="glassBlurInput">Glass Blur</label>
+            <input id="glassBlurInput" type="range" min="0" max="24" step="1" value="10">
+            <span id="glassBlurVal" class="slider-val">10px</span>
+          </div>
+          <div class="slider-row">
+            <label for="wallpaperDimInput">Wallpaper Dim</label>
+            <input id="wallpaperDimInput" type="range" min="0" max="80" step="2" value="36">
+            <span id="wallpaperDimVal" class="slider-val">36%</span>
+          </div>
+        </div>
+
         <div class="mt-16">
           <div class="slider-row">
             <label for="pomoMinsInput">Pomodoro Focus</label>
@@ -1304,7 +1360,7 @@
         </div>
 
         <div id="appVersionFooter" class="muted mt-16" style="text-align:center;font-size:0.72rem;padding-top:10px;border-top:1px solid var(--border);">
-          StudySpark v3.5.0 • 100% Offline • Zero Tracking
+          StudySpark v3.6.0 • 100% Offline • Zero Tracking
         </div>
       </div>
     </div>
